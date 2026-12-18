@@ -1,0 +1,230 @@
+:root {
+    color-scheme: dark;
+    --bg: #0d131c;
+    --panel: rgb(11 16 25 / 86%);
+    --border: rgb(255 255 255 / 14%);
+    --text: #f4f7fb;
+    --muted: #a9b6c9;
+    --accent: #41b6e6;
+    --accent-strong: #7bd4f5;
+    --danger: #ff8f8f;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+html,
+body {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    overflow: hidden;
+    background:
+        radial-gradient(circle at 20% 15%, #1a2a44 0%, transparent 50%),
+        radial-gradient(circle at 85% 85%, #12253a 0%, transparent 55%), var(--bg);
+    color: var(--text);
+    font-family:
+        Inter,
+        ui-sans-serif,
+        system-ui,
+        -apple-system,
+        'Segoe UI',
+        sans-serif;
+}
+
+#application-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+    outline: none;
+}
+
+.boot-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 20;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+    background: radial-gradient(circle at 50% 35%, rgb(21 34 54 / 82%), rgb(6 10 16 / 94%));
+    transition:
+        opacity 0.35s ease,
+        visibility 0.35s ease;
+}
+
+.boot-overlay.is-hidden {
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.boot-card {
+    width: min(540px, 100%);
+    padding: 28px 28px 24px;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    background: var(--panel);
+    box-shadow: 0 24px 70px rgb(0 0 0 / 50%);
+    backdrop-filter: blur(16px);
+}
+
+.boot-kicker {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.boot-card h1 {
+    margin: 0;
+    font-size: clamp(28px, 5vw, 40px);
+    letter-spacing: -0.03em;
+}
+
+.boot-status {
+    margin: 14px 0 10px;
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.boot-progress {
+    height: 8px;
+    margin: 10px 0;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 9%);
+}
+
+.boot-progress-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--accent), var(--accent-strong));
+    transition: width 0.18s ease;
+}
+
+.boot-detail {
+    min-height: 1.4em;
+    margin: 8px 0 0;
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.45;
+}
+
+.boot-bytes {
+    margin: 6px 0 0;
+    color: var(--muted);
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 12px;
+}
+
+.boot-error {
+    margin-top: 16px;
+    padding: 14px;
+    border: 1px solid rgb(255 143 143 / 40%);
+    border-radius: 12px;
+    background: rgb(120 25 25 / 28%);
+}
+
+.boot-error-message {
+    margin: 0 0 12px;
+    color: #ffdada;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+}
+
+.boot-error button {
+    padding: 9px 14px;
+    border: 1px solid rgb(255 255 255 / 22%);
+    border-radius: 9px;
+    background: #263247;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+}
+
+.boot-error button:hover {
+    border-color: var(--accent);
+    background: #334867;
+}
+
+.boot-attribution {
+    margin: 18px 0 0;
+    color: #8492a8;
+    font-size: 11px;
+    line-height: 1.5;
+}
+
+.hud {
+    position: fixed;
+    top: 18px;
+    left: 18px;
+    z-index: 10;
+    width: min(420px, calc(100vw - 36px));
+    padding: 14px 16px;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    background: var(--panel);
+    box-shadow: 0 12px 40px rgb(0 0 0 / 45%);
+    backdrop-filter: blur(12px);
+}
+
+.hud-kicker {
+    margin: 0 0 4px;
+    color: var(--accent);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+}
+
+.hud-title {
+    margin: 0 0 10px;
+    font-size: 18px;
+}
+
+.hud-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px 12px;
+    margin: 0;
+}
+
+.hud-grid-wide {
+    grid-column: 1 / -1;
+}
+
+.hud-grid dt {
+    margin: 0 0 2px;
+    color: var(--muted);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.hud-grid dd {
+    margin: 0;
+    font-size: 12px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.hud-attribution {
+    margin: 12px 0 0;
+    padding-top: 10px;
+    border-top: 1px solid rgb(255 255 255 / 8%);
+    color: #8492a8;
+    font-size: 10px;
+    line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .boot-overlay,
+    .boot-progress-fill {
+        transition: none;
+    }
+}

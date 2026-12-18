@@ -1,0 +1,222 @@
+{
+    "source": {
+        "id": "austin-sample",
+        "title": "AmeriDrive Austin M0 synthetic sample",
+        "version": "1.0.0",
+        "snapshotDate": "2026-12-17",
+        "license": "Synthetic fixture (project-owned; no third-party data)",
+        "provenance": "Hand-authored Austin, TX corridor coordinates for M0 pipeline validation only. Not navigation data."
+    },
+    "coordinateSystem": {
+        "horizontal": "WGS84 (EPSG:4326); sample source in decimal degrees, stored as int32 1e-7 deg",
+        "storageEncoding": "int32 1e-7 deg (lonE7/latE7), little-endian binary",
+        "engineFrame": "local ENU meters, right-handed, +X east, +Y up, +Z south (north = -Z)",
+        "tileAddressing": "Web Mercator XYZ quadtree (EPSG:3857), addressing only; never used for distances or physics"
+    },
+    "verticalDatum": "orthometric meters (synthetic sample elevations; NAVD88-style, not ellipsoidal)",
+    "attribution": [
+        {
+            "layer": "sample-road-graph",
+            "source": "AmeriDrive synthetic Austin fixture",
+            "license": "Project-owned test fixture (no OSM or third-party data)",
+            "text": "Synthetic Austin sample — project-owned M0 fixture; not real navigation data"
+        },
+        {
+            "layer": "planned-production-sources",
+            "source": "OpenStreetMap contributors; U.S. Census Bureau TIGER/Line; USGS 3DEP; MRLC NLCD",
+            "license": "ODbL 1.0 / Public domain",
+            "text": "Production packs must ship: © OpenStreetMap contributors (ODbL 1.0); U.S. Census Bureau TIGER/Line; USGS 3DEP; MRLC NLCD"
+        }
+    ],
+    "nodes": [
+        { "id": 1, "lon": -97.6789, "lat": 30.5083, "elevM": 230, "stateFips": 48 },
+        { "id": 2, "lon": -97.704, "lat": 30.395, "elevM": 250, "stateFips": 48 },
+        { "id": 3, "lon": -97.7431, "lat": 30.2672, "elevM": 165, "stateFips": 48 },
+        { "id": 4, "lon": -97.79, "lat": 30.15, "elevM": 220, "stateFips": 48 },
+        { "id": 5, "lon": -97.8267, "lat": 30.0832, "elevM": 235, "stateFips": 48 },
+        { "id": 6, "lon": -97.824, "lat": 30.085, "elevM": 236, "stateFips": 48 },
+        { "id": 7, "lon": -97.8218, "lat": 30.0862, "elevM": 238, "stateFips": 48 }
+    ],
+    "edges": [
+        {
+            "id": 101,
+            "from": 1,
+            "to": 2,
+            "reverseEdge": 102,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 North"
+        },
+        {
+            "id": 102,
+            "from": 2,
+            "to": 1,
+            "reverseEdge": 101,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 South"
+        },
+        {
+            "id": 103,
+            "from": 2,
+            "to": 3,
+            "reverseEdge": 104,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 North"
+        },
+        {
+            "id": 104,
+            "from": 3,
+            "to": 2,
+            "reverseEdge": 103,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 South"
+        },
+        {
+            "id": 105,
+            "from": 3,
+            "to": 4,
+            "reverseEdge": 106,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 North"
+        },
+        {
+            "id": 106,
+            "from": 4,
+            "to": 3,
+            "reverseEdge": 105,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 South"
+        },
+        {
+            "id": 107,
+            "from": 4,
+            "to": 5,
+            "reverseEdge": 108,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 North"
+        },
+        {
+            "id": 108,
+            "from": 5,
+            "to": 4,
+            "reverseEdge": 107,
+            "roadClass": "motorway",
+            "lanes": 3,
+            "speedKph": 105,
+            "surface": "asphalt",
+            "flags": ["oneway", "divided"],
+            "access": "public",
+            "ref": "I-35",
+            "name": "Interstate 35 South"
+        },
+        {
+            "id": 109,
+            "from": 5,
+            "to": 6,
+            "reverseEdge": 110,
+            "roadClass": "service",
+            "lanes": 1,
+            "speedKph": 48,
+            "surface": "asphalt",
+            "flags": [],
+            "access": "public",
+            "ref": "",
+            "name": "I-35 Frontage Road"
+        },
+        {
+            "id": 110,
+            "from": 6,
+            "to": 5,
+            "reverseEdge": 109,
+            "roadClass": "service",
+            "lanes": 1,
+            "speedKph": 48,
+            "surface": "asphalt",
+            "flags": [],
+            "access": "public",
+            "ref": "",
+            "name": "I-35 Frontage Road"
+        },
+        {
+            "id": 111,
+            "from": 6,
+            "to": 7,
+            "reverseEdge": 112,
+            "roadClass": "service",
+            "lanes": 1,
+            "speedKph": 24,
+            "surface": "concrete",
+            "flags": ["private", "connector"],
+            "access": "private",
+            "ref": "",
+            "name": "Travel Center Driveway"
+        },
+        {
+            "id": 112,
+            "from": 7,
+            "to": 6,
+            "reverseEdge": 111,
+            "roadClass": "service",
+            "lanes": 1,
+            "speedKph": 24,
+            "surface": "concrete",
+            "flags": ["private", "connector"],
+            "access": "private",
+            "ref": "",
+            "name": "Travel Center Driveway"
+        }
+    ],
+    "pois": [
+        {
+            "id": 1,
+            "name": "Lone Star Travel Center (sample)",
+            "kind": "fuel",
+            "lon": -97.8218,
+            "lat": 30.0862,
+            "accessEdgeId": 111,
+            "edgeOffsetM": 120,
+            "amenities": ["fuel", "diesel", "restrooms", "shop", "food", "truck_parking"]
+        }
+    ]
+}

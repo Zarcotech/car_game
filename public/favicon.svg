@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AmeriDrive">
+    <rect width="64" height="64" rx="14" fill="#0d131c" />
+    <path d="M32 7 55 17v17c0 12.5-8.6 20.7-23 24C17.6 54.7 9 46.5 9 34V17L32 7Z" fill="#16324a" stroke="#41b6e6" stroke-width="2.5" />
+    <path d="M32 16 45 48h-7.2l-2.4-6.7H28.6L26.2 48H19L32 16Zm0 12.4-2.3 7h4.6l-2.3-7Z" fill="#f4f7fb" />
+</svg>

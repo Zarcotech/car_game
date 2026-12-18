@@ -1,0 +1,47 @@
+{
+    "format": "ameridrive-data-manifest",
+    "manifestVersion": 1,
+    "datasetId": "austin-sample",
+    "datasetVersion": "1.0.0",
+    "payloadSchemaVersion": 1,
+    "sourceSnapshot": "2026-12-17",
+    "generatedBy": "tools/gis/build-sample.ts",
+    "coordinateSystem": {
+        "horizontal": "WGS84 (EPSG:4326); sample source in decimal degrees, stored as int32 1e-7 deg",
+        "storageEncoding": "int32 1e-7 deg (lonE7/latE7), little-endian binary",
+        "engineFrame": "local ENU meters, right-handed, +X east, +Y up, +Z south (north = -Z)",
+        "tileAddressing": "Web Mercator XYZ quadtree (EPSG:3857), addressing only; never used for distances or physics"
+    },
+    "verticalDatum": "orthometric meters (synthetic sample elevations; NAVD88-style, not ellipsoidal)",
+    "attribution": [
+        {
+            "layer": "sample-road-graph",
+            "source": "AmeriDrive synthetic Austin fixture",
+            "license": "Project-owned test fixture (no OSM or third-party data)",
+            "text": "Synthetic Austin sample — project-owned M0 fixture; not real navigation data"
+        },
+        {
+            "layer": "planned-production-sources",
+            "source": "OpenStreetMap contributors; U.S. Census Bureau TIGER/Line; USGS 3DEP; MRLC NLCD",
+            "license": "ODbL 1.0 / Public domain",
+            "text": "Production packs must ship: © OpenStreetMap contributors (ODbL 1.0); U.S. Census Bureau TIGER/Line; USGS 3DEP; MRLC NLCD"
+        }
+    ],
+    "files": [
+        {
+            "id": "austin-sample-graph",
+            "path": "packs/tx/austin-sample/sample-graph.adrg.gz",
+            "kind": "sample-graph",
+            "bytes": 516,
+            "uncompressedBytes": 1136,
+            "encoding": "gzip",
+            "sha256": "c9f95c70eee657cc77e2eb52fa1d1106604d62baa7d69a126e10ba60828ed886",
+            "schemaVersion": 1,
+            "tile": {
+                "z": 13,
+                "x": 1871,
+                "y": 3372
+            }
+        }
+    ]
+}

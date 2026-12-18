@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <meta name="theme-color" content="#0d131c" />
+        <meta
+            name="description"
+            content="AmeriDrive — a browser-native USA-wide open-world driving simulator built with PlayCanvas, TypeScript and Vite."
+        />
+        <title>AmeriDrive</title>
+    </head>
+    <body>
+        <canvas id="application-canvas" aria-label="AmeriDrive 3D viewport"></canvas>
+
+        <aside id="hud" class="hud" hidden>
+            <p class="hud-kicker">AmeriDrive · M0 smoke scene</p>
+            <h2 class="hud-title">Pipeline online</h2>
+            <dl class="hud-grid">
+                <div>
+                    <dt>Backend</dt>
+                    <dd id="hud-backend">—</dd>
+                </div>
+                <div>
+                    <dt>Quality</dt>
+                    <dd id="hud-quality">—</dd>
+                </div>
+                <div class="hud-grid-wide">
+                    <dt>Dataset</dt>
+                    <dd id="hud-dataset">—</dd>
+                </div>
+            </dl>
+            <p class="hud-attribution" id="hud-attribution"></p>
+        </aside>
+
+        <div id="boot-overlay" class="boot-overlay" role="status" aria-live="polite">
+            <section class="boot-card" aria-labelledby="boot-title">
+                <p class="boot-kicker">M0 · Architecture &amp; toolchain</p>
+                <h1 id="boot-title">AmeriDrive</h1>
+                <p id="boot-status" class="boot-status">Starting…</p>
+                <div
+                    id="boot-progress"
+                    class="boot-progress"
+                    role="progressbar"
+                    aria-label="Loading progress"
+                    aria-valuemin="0"
+                    aria-valuemax="100"
+                    aria-valuenow="0"
+                >
+                    <div id="boot-progress-fill" class="boot-progress-fill"></div>
+                </div>
+                <p class="boot-detail" id="boot-detail">Preparing boot sequence</p>
+                <p class="boot-bytes" id="boot-progress-text"></p>
+
+                <div id="boot-error" class="boot-error" hidden>
+                    <p id="boot-error-message" class="boot-error-message"></p>
+                    <button id="boot-retry" type="button">Retry</button>
+                </div>
+
+                <p class="boot-attribution" id="boot-attribution"></p>
+            </section>
+        </div>
+
+        <script type="module" src="/src/main.ts"></script>
+    </body>
+</html>

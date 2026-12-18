@@ -1,0 +1,24 @@
+# dependencies
+node_modules/
+
+# build output
+dist/
+.vite/
+
+# test output
+coverage/
+test-results/
+playwright-report/
+blob-report/
+
+# local raw GIS inputs / intermediate build caches (never committed)
+data-sources/
+gis-build/
+tools/gis/.cache/
+
+# OS / editor / env
+.DS_Store
+*.local
+.env
+.env.*
+!.env.example

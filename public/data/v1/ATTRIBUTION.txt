@@ -1,0 +1,2 @@
+Synthetic Austin sample — project-owned M0 fixture; not real navigation data
+Production packs must ship: © OpenStreetMap contributors (ODbL 1.0); U.S. Census Bureau TIGER/Line; USGS 3DEP; MRLC NLCD
