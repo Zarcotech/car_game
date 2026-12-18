@@ -110,3 +110,9 @@ _Status values: Done / In progress / Pending / Blocked. Follow-up rows 49–55 t
 - Physical CB-Low reference Chromebook not acquired/measured; adaptive render scaling/frame pacing not enforced yet.
 - Full Texas/OSM/TIGER/3DEP build spike not run; ODbL legal review open; hosted GitHub CI not run; real WebGPU hardware not exercised.
 - M1 is being finalized with product-owner follow-up (tires, realistic corridor, Austin minimap + cookie location). Do not start M2 until M1 is approved.
+
+## Handoff note (2026-12-18)
+
+- Full handoff, verified state, in-flight work and ordered next steps (finish M2 visuals + real OSM ingestion/QA → M3 nationwide core) are in `AGENTS.md` under "SESSION HANDOFF — 2026-12-18". Read that first.
+- `npm run check` was passing before the new TIGER fixtures (prettier-formatted at handoff) and stale Playwright `test-results` (now eslint-ignored); re-run check + full 16-test E2E to confirm.
+- M2 task #73 remains open (real OSM/TIGER/3DEP + full continuous drive acceptance/POI collision); M3 not started (TIGER primaryroads national feasibility verified; sample in /tmp/opencode).

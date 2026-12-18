@@ -1,147 +1,142 @@
 {
-  "meta": {
-    "retrievedAt": "2026-12-18T17:22:52Z",
-    "source": "U.S. Census Bureau TIGERweb REST",
-    "service": "Transportation",
-    "layer": 3,
-    "requestUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/3/query?where=1%3D1&geometry=-97.86%2C30.05%2C-97.595%2C30.555&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json&outFields=NAME%2CMTFCC%2CBASENAME&returnGeometry=false",
-    "aoiBbox": [
-      -97.86,
-      30.05,
-      -97.595,
-      30.555
-    ],
-    "license": "Public domain (U.S. Census Bureau TIGER/Line products)",
-    "layerName": "Secondary Roads Interstates and US Highways",
-    "geometry": "none (tabulation only)"
-  },
-  "featureCount": 18,
-  "features": [
-    {
-      "attributes": {
-        "NAME": "US Hwy 290",
-        "MTFCC": "S1200",
-        "BASENAME": "290"
-      }
+    "meta": {
+        "retrievedAt": "2026-12-18T17:22:52Z",
+        "source": "U.S. Census Bureau TIGERweb REST",
+        "service": "Transportation",
+        "layer": 3,
+        "requestUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/Transportation/MapServer/3/query?where=1%3D1&geometry=-97.86%2C30.05%2C-97.595%2C30.555&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json&outFields=NAME%2CMTFCC%2CBASENAME&returnGeometry=false",
+        "aoiBbox": [-97.86, 30.05, -97.595, 30.555],
+        "license": "Public domain (U.S. Census Bureau TIGER/Line products)",
+        "layerName": "Secondary Roads Interstates and US Highways",
+        "geometry": "none (tabulation only)"
     },
-    {
-      "attributes": {
-        "NAME": "US Hwy 290",
-        "MTFCC": "S1200",
-        "BASENAME": "290"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "W US Hwy 290",
-        "MTFCC": "S1200",
-        "BASENAME": "290"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183 S",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183 S",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 79",
-        "MTFCC": "S1200",
-        "BASENAME": "79"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 79",
-        "MTFCC": "S1200",
-        "BASENAME": "79"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 79",
-        "MTFCC": "S1200",
-        "BASENAME": "79"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 183",
-        "MTFCC": "S1200",
-        "BASENAME": "183"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 79",
-        "MTFCC": "S1200",
-        "BASENAME": "79"
-      }
-    },
-    {
-      "attributes": {
-        "NAME": "US Hwy 79",
-        "MTFCC": "S1200",
-        "BASENAME": "79"
-      }
-    }
-  ]
+    "featureCount": 18,
+    "features": [
+        {
+            "attributes": {
+                "NAME": "US Hwy 290",
+                "MTFCC": "S1200",
+                "BASENAME": "290"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 290",
+                "MTFCC": "S1200",
+                "BASENAME": "290"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "W US Hwy 290",
+                "MTFCC": "S1200",
+                "BASENAME": "290"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183 S",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183 S",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 79",
+                "MTFCC": "S1200",
+                "BASENAME": "79"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 79",
+                "MTFCC": "S1200",
+                "BASENAME": "79"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 79",
+                "MTFCC": "S1200",
+                "BASENAME": "79"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 183",
+                "MTFCC": "S1200",
+                "BASENAME": "183"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 79",
+                "MTFCC": "S1200",
+                "BASENAME": "79"
+            }
+        },
+        {
+            "attributes": {
+                "NAME": "US Hwy 79",
+                "MTFCC": "S1200",
+                "BASENAME": "79"
+            }
+        }
+    ]
 }
