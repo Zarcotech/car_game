@@ -736,7 +736,64 @@ function buildVehicleRig(
         { name: 'PlateRear', material: mats.licensePlate, position: [0, 0.32, -2.18], scale: [0.4, 0.2, 0.02] },
         // Exhaust tips.
         { name: 'ExhaustWest', material: mats.rim, position: [-0.32, -0.26, -2.18], scale: [0.12, 0.12, 0.08] },
-        { name: 'ExhaustEast', material: mats.rim, position: [0.32, -0.26, -2.18], scale: [0.12, 0.12, 0.08] }
+        { name: 'ExhaustEast', material: mats.rim, position: [0.32, -0.26, -2.18], scale: [0.12, 0.12, 0.08] },
+        // --- Cockpit interior (visible through the tinted glass from the cockpit camera). ---
+        { name: 'Headliner', material: mats.wheelWell, position: [0, 0.855, -0.35], scale: [1.36, 0.035, 1.72] },
+        { name: 'DashboardMain', material: mats.cladding, position: [0, 0.5, 0.44], scale: [1.34, 0.22, 0.3] },
+        { name: 'DashboardTop', material: mats.wheelWell, position: [0, 0.62, 0.48], scale: [1.36, 0.06, 0.28] },
+        {
+            name: 'CenterScreen',
+            material: mats.screen,
+            position: [0, 0.63, 0.315],
+            scale: [0.32, 0.17, 0.025],
+            euler: [-12, 0, 0]
+        },
+        { name: 'CenterConsole', material: mats.cladding, position: [0, 0.28, 0.02], scale: [0.28, 0.24, 0.7] },
+        { name: 'ClusterHood', material: mats.wheelWell, position: [0.34, 0.655, 0.4], scale: [0.4, 0.05, 0.24] },
+        {
+            name: 'InstrumentPanel',
+            material: mats.screen,
+            position: [0.34, 0.64, 0.335],
+            scale: [0.32, 0.12, 0.025],
+            euler: [-14, 0, 0]
+        },
+        { name: 'SeatDriverBase', material: mats.cladding, position: [0.34, -0.02, -0.38], scale: [0.5, 0.16, 0.55] },
+        {
+            name: 'SeatDriverBack',
+            material: mats.cladding,
+            position: [0.34, 0.34, -0.69],
+            scale: [0.5, 0.66, 0.14],
+            euler: [8, 0, 0]
+        },
+        {
+            name: 'SeatDriverHeadrest',
+            material: mats.cladding,
+            position: [0.34, 0.75, -0.73],
+            scale: [0.28, 0.2, 0.12],
+            euler: [8, 0, 0]
+        },
+        {
+            name: 'SeatPassengerBase',
+            material: mats.cladding,
+            position: [-0.34, -0.02, -0.38],
+            scale: [0.5, 0.16, 0.55]
+        },
+        {
+            name: 'SeatPassengerBack',
+            material: mats.cladding,
+            position: [-0.34, 0.34, -0.69],
+            scale: [0.5, 0.66, 0.14],
+            euler: [8, 0, 0]
+        },
+        {
+            name: 'SeatPassengerHeadrest',
+            material: mats.cladding,
+            position: [-0.34, 0.75, -0.73],
+            scale: [0.28, 0.2, 0.12],
+            euler: [8, 0, 0]
+        },
+        { name: 'DoorTrimWest', material: mats.cladding, position: [0.7, 0.52, -0.3], scale: [0.05, 0.42, 1.65] },
+        { name: 'DoorTrimEast', material: mats.cladding, position: [-0.7, 0.52, -0.3], scale: [0.05, 0.42, 1.65] }
     ];
     for (const part of parts) {
         addBox(chassis, part.name, part.material, part.position, part.scale, {
@@ -745,6 +802,32 @@ function buildVehicleRig(
             euler: part.euler
         });
     }
+
+    // --- Steering wheel: direct child of chassis at the driver's seat (local +X = left).
+    // DriveSession rotates it around local Z with steering input; base euler tilts the column.
+    const steeringWheel = new Entity('SteeringWheel');
+    steeringWheel.setLocalPosition(0.34, 0.55, 0.24);
+    steeringWheel.setLocalEulerAngles(-18, 0, 0);
+    chassis.addChild(steeringWheel);
+    const wheelRadius = 0.16;
+    const ringSegments = 20;
+    for (let i = 0; i < ringSegments; i++) {
+        const angle = (i / ringSegments) * Math.PI * 2;
+        const segment = addBox(
+            steeringWheel,
+            `SteeringWheelRim${i + 1}`,
+            mats.cladding,
+            [Math.cos(angle) * wheelRadius, Math.sin(angle) * wheelRadius, 0],
+            [0.062, 0.028, 0.036],
+            { euler: [0, 0, (angle * 180) / Math.PI + 90] }
+        );
+        segment.setLocalPosition(Math.cos(angle) * wheelRadius, Math.sin(angle) * wheelRadius, 0);
+    }
+    addBox(steeringWheel, 'SteeringWheelSpokeLeft', mats.rim, [-0.075, 0, 0.004], [0.13, 0.034, 0.028]);
+    addBox(steeringWheel, 'SteeringWheelSpokeRight', mats.rim, [0.075, 0, 0.004], [0.13, 0.034, 0.028]);
+    addBox(steeringWheel, 'SteeringWheelSpokeDown', mats.rim, [0, -0.075, 0.004], [0.034, 0.12, 0.028]);
+    addBox(steeringWheel, 'SteeringWheelHub', mats.rim, [0, 0, 0.008], [0.085, 0.085, 0.045]);
+    addBox(steeringWheel, 'SteeringWheelMarker', mats.rim, [0, 0.16, 0.024], [0.04, 0.022, 0.018]);
 
     // --- Wheels: parent entities under root; gameplay sets world transforms.
     const tyreMesh = buildTyreMesh(device, wheelSpec.radiusM, wheelSpec.widthM);

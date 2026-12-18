@@ -11,7 +11,7 @@ The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief
 M1 includes:
 
 - Ammo `btRaycastVehicle` port behind a vehicle-simulation boundary, fixed 60 Hz physics / max 10 substeps, reset, collision counting and auto-reset.
-- Chase + cockpit cameras, speed-scaled FOV, keyboard and standard-mapping gamepad controls.
+- Chase + cockpit cameras (cockpit shows a rotating steering wheel, dashboard/gauges/center screen, seats and tinted windshield), speed-scaled FOV, keyboard and standard-mapping gamepad controls.
 - Realistic extended Texas highway corridor (≈750 m from spawn): procedural asphalt/grass/sign textures, W-beam guardrails, right-hand signed exit + service area with gas station, overpass, motel, warehouse, billboards, trees, streetlights, sunset sky/fog/shadows; graphite-blue crossover with clearly visible 0.88 m wheels and metallic rims.
 - Driving HUD with speed, gear, camera/input mode, throttle/brake bars, reset/collision counters and controls legend.
 - **Austin minimap** (downtown/I-35 corridor, start marker, rotating player arrow, live lat/lon coordinates) with the **last location persisted in a first-party cookie** and restored on reload; `R` resets to the Austin start and updates the cookie.

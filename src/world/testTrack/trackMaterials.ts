@@ -1,4 +1,4 @@
-import { CULLFACE_NONE, Color, StandardMaterial, Vec2 } from 'playcanvas';
+import { BLEND_NORMAL, CULLFACE_NONE, Color, StandardMaterial, Vec2 } from 'playcanvas';
 import type { GraphicsDevice, Texture } from 'playcanvas';
 
 import { createProceduralTextures } from '../../rendering/proceduralTextures.ts';
@@ -31,6 +31,8 @@ interface MatOptions {
     unlit?: boolean;
     /** Disables backface culling. */
     doubleSided?: boolean;
+    /** Optional translucency 0..1 (enables normal alpha blending when set). */
+    opacity?: number;
 }
 
 function makeMaterial(diffuse: [number, number, number], options: MatOptions = {}): StandardMaterial {
@@ -72,6 +74,11 @@ function makeMaterial(diffuse: [number, number, number], options: MatOptions = {
     if (options.doubleSided) {
         m.cull = CULLFACE_NONE;
         m.twoSidedLighting = true;
+    }
+    if (options.opacity !== undefined) {
+        m.opacity = options.opacity;
+        m.blendType = BLEND_NORMAL;
+        m.depthWrite = false;
     }
     m.update();
     return m;
@@ -126,6 +133,7 @@ export interface TrackMaterials {
     taillight: StandardMaterial;
     grille: StandardMaterial;
     licensePlate: StandardMaterial;
+    screen: StandardMaterial;
 
     all: StandardMaterial[];
     destroy(): void;
@@ -202,13 +210,18 @@ export function createTrackMaterials(device: GraphicsDevice): TrackMaterials {
     const cladding = makeMaterial([0.08, 0.08, 0.1], { gloss: 0.3 });
     const wheelWell = makeMaterial([0.03, 0.03, 0.045], { gloss: 0.1 });
     const skidPlate = makeMaterial([0.58, 0.6, 0.63], { gloss: 0.6, metalness: 0.9 });
-    const glass = makeMaterial([0.05, 0.06, 0.09], { gloss: 0.95, metalness: 0.2 });
+    const glass = makeMaterial([0.22, 0.3, 0.38], { gloss: 0.95, metalness: 0.1, doubleSided: true, opacity: 0.24 });
     const bumper = makeMaterial([0.07, 0.07, 0.08], { gloss: 0.35 });
     const headlight = makeMaterial([0.1, 0.1, 0.1], { emissive: [1.0, 0.92, 0.72], emissiveIntensity: 3.0 });
     const drl = makeMaterial([0.05, 0.05, 0.05], { emissive: [0.75, 0.9, 1.0], emissiveIntensity: 2.6 });
     const taillight = makeMaterial([0.1, 0.02, 0.02], { emissive: [1.0, 0.1, 0.06], emissiveIntensity: 2.6 });
     const grille = makeMaterial([0.05, 0.05, 0.06], { gloss: 0.5, metalness: 0.5 });
     const licensePlate = makeMaterial([1, 1, 1], { diffuseMap: tex.licensePlate, gloss: 0.4 });
+    const screen = makeMaterial([0.03, 0.05, 0.07], {
+        gloss: 0.7,
+        emissive: [0.1, 0.22, 0.3],
+        emissiveIntensity: 0.9
+    });
 
     const all = [
         asphalt,
@@ -302,6 +315,7 @@ export function createTrackMaterials(device: GraphicsDevice): TrackMaterials {
         taillight,
         grille,
         licensePlate,
+        screen,
         all,
         destroy(): void {
             for (const m of all) {

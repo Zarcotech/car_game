@@ -18,7 +18,7 @@ import type { VehicleCameraSpec } from '../gameplay/vehicle/vehicleSpec.ts';
 const LOCAL_FORWARD = new Vec3(0, 0, 1);
 const LOOK_TARGET_HEIGHT_M = 0.3;
 const COCKPIT_LOOK_DISTANCE_M = 10;
-const COCKPIT_LOOK_UP_M = 0.45;
+const COCKPIT_LOOK_UP_M = 0.1;
 const MAX_DT = 0.1;
 const FOV_EPSILON = 0.01;
 

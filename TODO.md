@@ -86,6 +86,7 @@ _Status values: Done / In progress / Pending / Blocked. Follow-up rows 49–55 t
 | 59  | Integrate graphics pass, run check + E2E + fresh preview screenshots, tune if needed                                                                                                        | Lead                  | Done    | 67+ unit tests, 10 E2E tests, console errors empty.                                                          |
 | 60  | Independent QA visual/functional review, docs + commit, stop before M2                                                                                                                      | QA agent + Lead       | Pending | Record CB-Low perf blocker; update GAME_STATE/README/MILESTONES.                                             |
 | 61  | Graphics pass 2: visible 0.44 m wheels, graphite crossover, procedural textures/sky, right-hand exit/overpass/buildings; E2E 10/10 + screenshots                                            | Graphics agent + Lead | Done    | Fresh preview verified wheels visible, exit/buildings, no console errors.                                    |
+| 62  | Fix cockpit camera black screen: driver-eye offset, tinted glass, interior + steering wheel rotating with input; verify screenshot/E2E                                                      | Lead                  | Done    | M1 cockpit screenshot verified; check + E2E 10/10 pass.                                                      |
 
 ## Blockers / notes
 

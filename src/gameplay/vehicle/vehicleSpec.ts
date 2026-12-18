@@ -97,7 +97,7 @@ export const VEHICLE_SPEC: VehicleSpec = {
         chaseHeightM: 3.05,
         lookAheadM: 3,
         chaseSmoothing: 7,
-        cockpitOffset: [0, 0.88, 0.25],
+        cockpitOffset: [0.34, 0.78, -0.36],
         baseFovDeg: 58,
         maxFovDeg: 74,
         fovSpeedKmh: 150

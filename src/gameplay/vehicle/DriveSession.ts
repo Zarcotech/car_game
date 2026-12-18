@@ -1,5 +1,5 @@
 import { Vec3 } from 'playcanvas';
-import type { AppBase, RigidBodyComponent } from 'playcanvas';
+import type { AppBase, GraphNode, RigidBodyComponent } from 'playcanvas';
 
 import { VehicleCameraController } from '../../camera/VehicleCameraController.ts';
 import { InputManager } from '../../input/InputManager.ts';
@@ -43,6 +43,7 @@ export class DriveSession {
     private readonly controller: VehicleController;
     private readonly vehicle: AmmoVehicle;
     private readonly camera: VehicleCameraController;
+    private readonly steeringWheel: GraphNode | null;
 
     private collisionRigidbody: RigidBodyComponent | null = null;
     private collisionCount = 0;
@@ -76,6 +77,7 @@ export class DriveSession {
             spec: VEHICLE_SPEC
         });
         this.camera = new VehicleCameraController(this.scene.camera, VEHICLE_SPEC.camera);
+        this.steeringWheel = this.scene.chassis.findByName('SteeringWheel');
 
         this.ensureCollisionListener();
         this.camera.snap(this.scene.chassis);
@@ -125,6 +127,7 @@ export class DriveSession {
             }
         );
 
+        this.updateSteeringWheel(controls.steerAngleRad);
         if (this.vehicle.ready) {
             this.vehicle.applyControls(controls);
             this.vehicle.syncWheelVisuals();
@@ -193,6 +196,7 @@ export class DriveSession {
 
         this.camera.snap(this.scene.chassis);
         this.vehicle.syncWheelVisuals();
+        this.updateSteeringWheel(0);
         this.lastSnapshot = this.freshSnapshot(this.vehicle.ready);
     }
 
@@ -225,6 +229,7 @@ export class DriveSession {
         this.ignoreCollisionsUntilS = this.elapsedS + RESET_SETTLE_S;
         this.camera.snap(this.scene.chassis);
         this.vehicle.syncWheelVisuals();
+        this.updateSteeringWheel(0);
         this.lastSnapshot = this.freshSnapshot(this.vehicle.ready);
     }
 
@@ -273,6 +278,16 @@ export class DriveSession {
         this.lastCollisionS = this.elapsedS;
         this.collisionCount += 1;
     };
+
+    private updateSteeringWheel(steerAngleRad: number): void {
+        if (!this.steeringWheel) {
+            return;
+        }
+        const ratio = 6;
+        const degrees = Number.isFinite(steerAngleRad) ? steerAngleRad * RAD_TO_DEG * ratio : 0;
+        // Wheel geometry faces the driver; positive Z rotation is clockwise = right turn.
+        this.steeringWheel.setLocalEulerAngles(-18, 0, degrees);
+    }
 
     private freshSnapshot(ready: boolean): VehicleSnapshot {
         const chassis = this.scene.chassis;
