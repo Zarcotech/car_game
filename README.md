@@ -152,6 +152,7 @@ Development mode loads the [PlayCanvas Inspector](https://github.com/playcanvas/
 - [System architecture](ARCHITECTURE.md)
 - [World data and GIS architecture](WORLD_DATA.md)
 - [Milestones and acceptance criteria](MILESTONES.md)
+- [What to expect at every milestone (STEPS)](STEPS.md) — playable state and visual-quality targets for M0–M10
 - [Game state](GAME_STATE.md) — verified M0 results, acceptance assessment, and remaining blockers.
 - [Attribution and content-source policy](ATTRIBUTION.md)
 
