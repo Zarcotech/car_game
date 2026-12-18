@@ -4,19 +4,38 @@ AmeriDrive is a browser-native 3D open-world driving simulator targeting the Uni
 
 The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief's Godot wording is superseded by the approved [specification erratum](docs/SPEC_ERRATUM.md) and [ADR 0001](docs/adr/0001-playcanvas-authoritative.md).
 
-## M0 status
+## Status
 
-**M0 is complete and verified (2026-12-17).** The current application is the M0 application bootstrap stage, not a playable driving game. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 50/50 unit tests, 5/5 Playwright browser tests, clean locked `npm ci`, passing fmt/lint/typecheck/data:verify/build, and no cross-origin runtime requests. Physical reference-hardware measurement remains open.
+**M0 is complete and verified; M1 (vehicle test track) is implemented and locally verified (2026-12-17), with independent QA and product-owner sign-off pending.** The current application is a driveable PlayCanvas/Ammo vehicle on a procedural 580 m test track — not yet the Austin open-world slice. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 61/61 unit tests, 9/9 Playwright browser tests, passing fmt/lint/typecheck/data:verify/build, and zero cross-origin runtime requests. Physical reference-Chromebook measurement remains open.
 
-Implemented foundations include:
+M1 includes:
+
+- Ammo `btRaycastVehicle` port behind a vehicle-simulation boundary, fixed 60 Hz physics / max 10 substeps, reset, collision counting and auto-reset.
+- Chase + cockpit cameras, speed-scaled FOV, keyboard and standard-mapping gamepad controls.
+- 580 m dusk test track with lane markings, barriers, cone slalom, launch ramp, tyre stack, gantry, scenery and shadows; procedural car and wheel visuals.
+- Driving HUD with speed, gear, camera/input mode, throttle/brake bars, reset/collision counters and controls legend.
+
+M0 foundations include:
 
 - WebGPU-first device creation with WebGL 2 fallback, forced-backend/quality query overrides, selected-backend diagnostics, and boot error/Retry UI.
 - Byte-weighted loading of a deterministic, synthetic Austin sample through manifest, size, SHA-256, gzip, ADR1, and graph validation.
 - Self-hosted Ammo WebAssembly assets and an opt-in `?probe=ammo` PlayCanvas physics-world/API probe.
 - Pure TypeScript geodesy, tile addressing, floating-origin revision helpers, data contracts, and sample graph codecs.
-- Unit/browser test scaffolding, CI workflows, and the M0 ADR/documentation set.
+- Unit/browser test scaffolding, CI workflows, and the ADR/documentation set.
 
-Vehicle physics, controls, cameras, real road/terrain rendering, production streaming, routing/search, businesses, audio, saves, and native companions remain future milestone work. The physical reference Chromebook, full Texas/3DEP build spike, and ODbL legal review are still open. See [MILESTONES.md](MILESTONES.md) and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) for exact status and blockers.
+### Driving controls (M1)
+
+| Input             | Action                                                                     |
+| ----------------- | -------------------------------------------------------------------------- |
+| `W` / `↑`         | Throttle                                                                   |
+| `S` / `↓`         | Brake, then reverse when stopped                                           |
+| `A` `D` / `←` `→` | Steer left / right                                                         |
+| `Space`           | Handbrake                                                                  |
+| `C`               | Toggle chase / cockpit camera                                              |
+| `R`               | Reset vehicle to track spawn                                               |
+| Gamepad           | Left stick steer, RT throttle, LT brake, A handbrake, Y camera, Back reset |
+
+Real Austin road/terrain rendering, production GIS/streaming, routing/search/map, businesses, traffic/weather, infotainment/audio, saves, and native companions remain future milestone work. The physical reference Chromebook, full Texas/3DEP build spike, and ODbL legal review are still open. See [MILESTONES.md](MILESTONES.md) and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md) for exact status and blockers.
 
 ## Technology
 
@@ -89,11 +108,11 @@ Overrides can be combined, for example:
 
 <http://localhost:5173/?backend=webgl2&quality=low&probe=ammo>
 
-| Query parameter | Values                          | Behavior                                                                                                                                                                                                 |
-| --------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend`       | `auto`, `webgpu`, `webgl2`      | `auto` requests WebGPU then WebGL 2. Forced WebGL 2 requests only WebGL 2. Forced WebGPU verifies that fallback did **not** occur and reports an error if it did.                                        |
-| `quality`       | `auto`, `low`, `medium`, `high` | Explicit values override coarse `hardwareConcurrency`/`deviceMemory` auto-selection. No user-agent sniffing is used.                                                                                     |
-| `probe`         | `ammo`                          | Loads the self-hosted Ammo payload, registers the two physics systems for the probe, and checks required Bullet APIs plus the PlayCanvas physics/dynamics world. Omit for normal application-stage boot. |
+| Query parameter | Values                          | Behavior                                                                                                                                                          |
+| --------------- | ------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend`       | `auto`, `webgpu`, `webgl2`      | `auto` requests WebGPU then WebGL 2. Forced WebGL 2 requests only WebGL 2. Forced WebGPU verifies that fallback did **not** occur and reports an error if it did. |
+| `quality`       | `auto`, `low`, `medium`, `high` | Explicit values override coarse `hardwareConcurrency`/`deviceMemory` auto-selection. No user-agent sniffing is used.                                              |
+| `probe`         | `ammo`                          | Accepted for QA compatibility; Ammo and both physics systems now always load for the M1 test track and the probe reports the same installed physics world.        |
 
 Quality presets are:
 

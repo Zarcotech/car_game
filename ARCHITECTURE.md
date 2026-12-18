@@ -1,6 +1,6 @@
 # AmeriDrive — System Architecture
 
-_Status: M0 architecture decisions are recorded in [ADR 0001](docs/adr/0001-playcanvas-authoritative.md)–[ADR 0005](docs/adr/0005-budgets-and-browser-baseline.md), with the [specification erratum](docs/SPEC_ERRATUM.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md). **M0 is complete and verified (2026-12-17), including the starter-cube removal and final QA pass.** Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md). Production rendering, vehicle, GIS ingestion, navigation, and streaming sections below remain forward-looking unless explicitly identified as implemented M0 foundations. See [MILESTONES.md](MILESTONES.md)._
+_Status: M0 architecture decisions are recorded in [ADR 0001](docs/adr/0001-playcanvas-authoritative.md)–[ADR 0005](docs/adr/0005-budgets-and-browser-baseline.md), with the [specification erratum](docs/SPEC_ERRATUM.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md). **M0 is complete and verified; M1 vehicle test track is implemented and locally verified (2026-12-17), pending QA/product-owner sign-off.** Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md). Production rendering, vehicle, GIS ingestion, navigation, and streaming sections below remain forward-looking unless explicitly identified as implemented M0 foundations. See [MILESTONES.md](MILESTONES.md)._
 
 ## 1. Authority, scope and the Godot conflict
 

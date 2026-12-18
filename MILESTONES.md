@@ -1,6 +1,6 @@
 # AmeriDrive — Milestones & Acceptance Criteria
 
-_Status: Unified M0–M10 plan. **M0 is complete and verified (2026-12-17), including the final QA pass on the starter-cube replacement.** Verified results and carried-forward blockers are in [GAME_STATE.md](GAME_STATE.md). M1–M10 remain planned and unchanged; M1 has not started. See [ARCHITECTURE.md](ARCHITECTURE.md), [WORLD_DATA.md](WORLD_DATA.md), and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md)._
+_Status: Unified M0–M10 plan. **M0 is complete and verified (2026-12-17). M1 (vehicle test track) is implemented and locally verified; independent QA and product-owner sign-off are pending.** Verified results and carried-forward blockers are in [GAME_STATE.md](GAME_STATE.md). M2–M10 remain planned and unchanged; M2 has not started. See [ARCHITECTURE.md](ARCHITECTURE.md), [WORLD_DATA.md](WORLD_DATA.md), and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md)._
 
 ## Principles
 
@@ -85,7 +85,9 @@ The criteria above remain the gate checklist; implementation presence alone does
 
 ---
 
-## M1 — Vehicle test track
+## M1 — Vehicle test track (implemented; locally verified; QA/approval pending)
+
+**Gate status:** **Implementation + local verification complete (2026-12-17), commit `d8c551e`.** Evidence in [GAME_STATE.md](GAME_STATE.md): 61/61 unit tests (including the pure Ammo vehicle lab), 9/9 Playwright Chromium tests on the real preview build (drive/brake/reverse/reset, steer, camera toggle, barrier collision, mocked gamepad, backend/error paths), no console/page errors, `fixedTimeStep=1/60`, `maxSubSteps=10`. **Open blocker:** physical CB-Low Chromebook performance/draw-call/frame measurement remains unmeasured; headless SwiftShader is not a substitute. Independent QA review is pending.
 
 **Goal:** prove genuine vehicle physics, controls and cameras before building world content around them.
 
