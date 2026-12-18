@@ -15,28 +15,55 @@ export interface CookieDocument {
     cookie: string;
 }
 
-const TRACK_X_LIMIT_M = 8.8;
-const TRACK_Z_MIN_M = -258;
-const TRACK_Z_MAX_M = 318;
-const TRACK_Y_MIN_M = 0.1;
-const TRACK_Y_MAX_M = 6;
+export interface LocationBounds {
+    minX: number;
+    maxX: number;
+    minZ: number;
+    maxZ: number;
+    minY: number;
+    maxY: number;
+}
+
+/** Default bounds for the M1 test track; Austin mode supplies its own corridor bounds. */
+export const DEFAULT_LOCATION_BOUNDS: Readonly<LocationBounds> = Object.freeze({
+    minX: -8.8,
+    maxX: 8.8,
+    minZ: -258,
+    maxZ: 318,
+    minY: 0.1,
+    maxY: 6
+});
+
+/** Austin corridor bounds (world metres relative to downtown anchor; +Z south). */
+export const AUSTIN_LOCATION_BOUNDS: Readonly<LocationBounds> = Object.freeze({
+    minX: -15000,
+    maxX: 15000,
+    minZ: -30000,
+    maxZ: 25000,
+    minY: 0.1,
+    maxY: 80
+});
 
 function finite(value: number): boolean {
     return Number.isFinite(value);
 }
 
 /** Validates that a saved pose lies inside the M1 test-track bounds. */
-export function isUsableLocation(location: SavedLocation): boolean {
+export function isUsableLocation(
+    location: SavedLocation,
+    bounds: Readonly<LocationBounds> = DEFAULT_LOCATION_BOUNDS
+): boolean {
     return (
         finite(location.x) &&
         finite(location.y) &&
         finite(location.z) &&
         finite(location.headingDeg) &&
-        Math.abs(location.x) <= TRACK_X_LIMIT_M &&
-        location.z >= TRACK_Z_MIN_M &&
-        location.z <= TRACK_Z_MAX_M &&
-        location.y >= TRACK_Y_MIN_M &&
-        location.y <= TRACK_Y_MAX_M
+        location.x >= bounds.minX &&
+        location.x <= bounds.maxX &&
+        location.z >= bounds.minZ &&
+        location.z <= bounds.maxZ &&
+        location.y >= bounds.minY &&
+        location.y <= bounds.maxY
     );
 }
 
@@ -44,7 +71,10 @@ export function serializeLocation(location: SavedLocation): string {
     return `v=${LOCATION_COOKIE_VERSION}&x=${location.x.toFixed(3)}&y=${location.y.toFixed(3)}&z=${location.z.toFixed(3)}&h=${location.headingDeg.toFixed(2)}`;
 }
 
-export function parseLocationCookie(raw: string): SavedLocation | null {
+export function parseLocationCookie(
+    raw: string,
+    bounds: Readonly<LocationBounds> = DEFAULT_LOCATION_BOUNDS
+): SavedLocation | null {
     if (!raw) {
         return null;
     }
@@ -65,7 +95,7 @@ export function parseLocationCookie(raw: string): SavedLocation | null {
         z: Number(entries.get('z')),
         headingDeg: Number(entries.get('h'))
     };
-    return isUsableLocation(location) ? location : null;
+    return isUsableLocation(location, bounds) ? location : null;
 }
 
 function defaultDocument(): CookieDocument | null {
@@ -75,10 +105,16 @@ function defaultDocument(): CookieDocument | null {
 export class LocationCookie {
     private readonly name: string;
     private readonly doc: CookieDocument | null;
+    private readonly bounds: Readonly<LocationBounds>;
 
-    constructor(name = LOCATION_COOKIE_NAME, doc: CookieDocument | null = defaultDocument()) {
+    constructor(
+        name = LOCATION_COOKIE_NAME,
+        doc: CookieDocument | null = defaultDocument(),
+        bounds: Readonly<LocationBounds> = DEFAULT_LOCATION_BOUNDS
+    ) {
         this.name = name;
         this.doc = doc;
+        this.bounds = bounds;
     }
 
     load(): SavedLocation | null {
@@ -92,7 +128,7 @@ export class LocationCookie {
                 continue;
             }
             try {
-                return parseLocationCookie(decodeURIComponent(trimmed.slice(prefix.length)));
+                return parseLocationCookie(decodeURIComponent(trimmed.slice(prefix.length)), this.bounds);
             } catch {
                 return null;
             }
@@ -101,7 +137,7 @@ export class LocationCookie {
     }
 
     save(location: SavedLocation): boolean {
-        if (!this.doc || !isUsableLocation(location)) {
+        if (!this.doc || !isUsableLocation(location, this.bounds)) {
             return false;
         }
         const value = encodeURIComponent(serializeLocation(location));

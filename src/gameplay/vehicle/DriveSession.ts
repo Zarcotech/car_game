@@ -233,6 +233,40 @@ export class DriveSession {
         this.lastSnapshot = this.freshSnapshot(this.vehicle.ready);
     }
 
+    /**
+     * Floating-origin rebase helper: shifts the chassis by (-dx, -dz) in local
+     * coordinates while preserving velocities, wheel visuals and camera
+     * continuity. Callers shift the rendered world by (+dx, +dz) so the scene
+     * looks unchanged in the new local frame.
+     */
+    shiftWorld(dx: number, dz: number): void {
+        if (this.disposed || (dx === 0 && dz === 0)) {
+            return;
+        }
+        const chassis = this.scene.chassis;
+        const pos = chassis.getPosition();
+        const target = new Vec3(pos.x - dx, pos.y, pos.z - dz);
+        const rigidbody = chassis.rigidbody;
+        if (rigidbody) {
+            const linear = new Vec3().copy(rigidbody.linearVelocity);
+            const angular = new Vec3().copy(rigidbody.angularVelocity);
+            rigidbody.teleport(target, chassis.getRotation());
+            rigidbody.linearVelocity = linear;
+            rigidbody.angularVelocity = angular;
+            rigidbody.activate();
+        } else {
+            chassis.setPosition(target.x, target.y, target.z);
+        }
+        this.camera.snap(chassis);
+        this.vehicle.syncWheelVisuals();
+        const euler = chassis.getEulerAngles();
+        this.lastSnapshot = {
+            ...this.lastSnapshot,
+            position: [target.x, target.y, target.z] as Vec3Tuple,
+            rotationDeg: [euler.x, euler.y, euler.z] as Vec3Tuple
+        };
+    }
+
     getSnapshot(): VehicleSnapshot {
         return this.lastSnapshot;
     }

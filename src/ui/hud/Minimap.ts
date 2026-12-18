@@ -1,6 +1,9 @@
 import type { VehicleSnapshot } from '../../gameplay/vehicle/types.ts';
 import { AUSTIN_ANCHOR, AUSTIN_TRACK_START_WORLD, formatAustinCoords } from '../../geo/austinAnchor.ts';
 import { metersPerDegLat } from '../../geo/geodesy.ts';
+import type { NavSnapshot } from '../../navigation/NavSession.ts';
+import type { CorridorMapData } from '../navigation/CorridorMapRenderer.ts';
+import { drawCorridorMap } from '../navigation/CorridorMapRenderer.ts';
 
 const CANVAS_SIZE = 240;
 const VIEW_RADIUS_M = 380;
@@ -46,6 +49,8 @@ export class Minimap {
     private readonly panel: HTMLElement | null;
     private readonly ctx: CanvasRenderingContext2D | null;
     private readonly dpr: number;
+    private corridorData: CorridorMapData | null = null;
+    private corridorStart: [number, number] = [AUSTIN_TRACK_START_WORLD[0], AUSTIN_TRACK_START_WORLD[2]];
 
     constructor(doc: Document = document) {
         this.canvas = doc.getElementById('minimap-canvas') as HTMLCanvasElement | null;
@@ -65,15 +70,47 @@ export class Minimap {
         }
     }
 
-    update(snapshot: VehicleSnapshot): void {
+    /** Switches the minimap from the M1 schematic to the real Austin corridor pack. */
+    configureCorridor(data: CorridorMapData, startX: number, startZ: number): void {
+        this.corridorData = data;
+        this.corridorStart = [startX, startZ];
+    }
+
+    update(snapshot: VehicleSnapshot, logical?: { x: number; z: number }, nav?: NavSnapshot | null): void {
+        const lx = logical ? logical.x : snapshot.position[0];
+        const lz = logical ? logical.z : snapshot.position[2];
         if (this.coords) {
-            this.coords.textContent = formatAustinCoords(snapshot.position[0], snapshot.position[2]);
+            this.coords.textContent = formatAustinCoords(lx, lz);
         }
         if (!this.ctx || !this.canvas) {
             return;
         }
         const ctx = this.ctx;
         ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+        if (this.corridorData) {
+            const logicalPoint = logical
+                ? { x: logical.x, z: logical.z }
+                : { x: snapshot.position[0], z: snapshot.position[2] };
+            drawCorridorMap(
+                ctx,
+                this.corridorData,
+                {
+                    width: CANVAS_SIZE,
+                    height: CANVAS_SIZE,
+                    centerX: logicalPoint.x,
+                    centerZ: logicalPoint.z,
+                    scale: CANVAS_SIZE / 1400
+                },
+                {
+                    player: { x: logicalPoint.x, z: logicalPoint.z, headingDeg: snapshot.headingDeg },
+                    route: nav ?? null,
+                    start: this.corridorStart,
+                    showPois: true,
+                    showPlaces: false
+                }
+            );
+            return;
+        }
         this.draw(ctx, snapshot);
     }
 

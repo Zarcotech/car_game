@@ -6,7 +6,7 @@ The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief
 
 ## Status
 
-**M0 is complete and verified; M1 (vehicle test track) is implemented and locally verified (2026-12-17), updated for product-owner feedback, with final QA and product-owner sign-off pending.** The current application is a driveable PlayCanvas/Ammo vehicle on a realistic 580 m Texas highway test corridor anchored in Austin — not yet the Austin open-world slice. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 67/67 unit tests, 10/10 Playwright browser tests, passing fmt/lint/typecheck/data:verify/build, and zero cross-origin runtime requests. Physical reference-Chromebook measurement remains open.
+**M2 — Austin I-35 vertical slice — initial implementation landed locally (2026-12-18).** M0/M1 complete & verified (M1 track still available at `?world=track`). Default world is now a 47 km Austin I-35 corridor slice (Round Rock→downtown→Buda) with streamed chunks, floating-origin rebase, offline A* routing/search, interactive Austin map overlay (M), nav HUD, minimap, and a curated corridor dataset (explicitly not OSM; real data pipeline pending). Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 67/67 unit tests, 10/10 Playwright browser tests, passing fmt/lint/typecheck/data:verify/build, and zero cross-origin runtime requests. Physical reference-Chromebook measurement remains open.
 
 M1 includes:
 

@@ -26,6 +26,35 @@ interface DiagnosticsView {
     simulation?: { fixedTimeStep: number; maxSubSteps: number; vehicleReady: boolean };
     vehicle?: VehicleView;
     map?: { lat: number; lon: number; startLat: number; startLon: number; restoredFromCookie: boolean };
+    world?: {
+        mode: 'austin' | 'track';
+        originRevision: number;
+        originX: number;
+        originZ: number;
+        logicalPosition: [number, number];
+        chunks?: {
+            chunksLoaded: number;
+            chunksTotal: number;
+            pending: number;
+            activeChunkKeys: string[];
+            lastPlayerChunk: string;
+        };
+    };
+    nav?: {
+        status: string;
+        destinationTitle: string | null;
+        totalDistanceM: number;
+        remainingDistanceM: number;
+        remainingDurationS: number;
+        routeOptions: number;
+        selectedAlternative: number;
+        routeRevision: number;
+        currentInstruction: { instruction: string; distanceM: number; maneuver: string } | null;
+        upcomingExit: { ref: string; distanceM: number } | null;
+        offRoute: boolean;
+        arrived: boolean;
+        message: string | null;
+    };
     ammoProbe?: {
         available: boolean;
         hasRaycastVehicle: boolean;
@@ -140,7 +169,7 @@ test('auto backend boots the M1 test track with vehicle, offline sample and no c
         }
     });
 
-    await page.goto('/');
+    await page.goto('/?world=track');
     const view = await waitForReady(page);
 
     const backend = await page.locator('html').getAttribute('data-backend');
@@ -198,7 +227,7 @@ test('auto backend boots the M1 test track with vehicle, offline sample and no c
 });
 
 test('forced WebGL 2 + low quality override selects WebGL 2 and reports runtime info', async ({ page }) => {
-    await page.goto('/?backend=webgl2&quality=low');
+    await page.goto('/?world=track&backend=webgl2&quality=low');
     const view = await waitForReady(page);
     await expect(page.locator('html')).toHaveAttribute('data-backend', 'webgl2');
     await expect(page.locator('html')).toHaveAttribute('data-quality', 'low');
@@ -242,7 +271,7 @@ test('forced WebGPU either runs on WebGPU or fails with a clear WebGPU error', a
 
 test('Ammo probe loads self-hosted WASM and installs the PlayCanvas Ammo physics world', async ({ page }) => {
     test.setTimeout(60000);
-    await page.goto('/?backend=webgl2&probe=ammo');
+    await page.goto('/?world=track&backend=webgl2&probe=ammo');
     const view = await waitForReady(page);
     expect(view.ammoProbe).not.toBeNull();
     expect(view.ammoProbe?.available).toBe(true);
@@ -256,7 +285,7 @@ test('Ammo probe loads self-hosted WASM and installs the PlayCanvas Ammo physics
 
 test('drives forward, brakes into reverse, updates HUD and resets with R', async ({ page }) => {
     test.setTimeout(100000);
-    await page.goto('/');
+    await page.goto('/?world=track');
     await waitForReady(page);
     const start = await vehicle(page);
 
@@ -307,7 +336,7 @@ test('drives forward, brakes into reverse, updates HUD and resets with R', async
 
 test('steers with keyboard and toggles chase/cockpit camera with C', async ({ page }) => {
     test.setTimeout(90000);
-    await page.goto('/');
+    await page.goto('/?world=track');
     await waitForReady(page);
 
     await page.keyboard.down('KeyW');
@@ -350,7 +379,7 @@ test('steers with keyboard and toggles chase/cockpit camera with C', async ({ pa
 
 test('collides with the side barrier and reports collision count', async ({ page }) => {
     test.setTimeout(100000);
-    await page.goto('/');
+    await page.goto('/?world=track');
     await waitForReady(page);
     expect((await vehicle(page)).collisionCount).toBe(0);
 
@@ -385,7 +414,7 @@ test('accepts gamepad throttle input via standard mapping', async ({ page }) => 
         Object.defineProperty(navigator, 'getGamepads', { value: () => [pad], configurable: true });
         (window as unknown as { __mockGamepad: typeof pad }).__mockGamepad = pad;
     });
-    await page.goto('/');
+    await page.goto('/?world=track');
     await waitForReady(page);
 
     await page.evaluate(() => {
@@ -410,7 +439,7 @@ test('accepts gamepad throttle input via standard mapping', async ({ page }) => 
 
 test('shows Austin minimap and restores last location from cookie on reload', async ({ page }) => {
     test.setTimeout(90000);
-    await page.goto('/');
+    await page.goto('/?world=track');
     await waitForReady(page);
     const start = await vehicle(page);
     const startCoords = (await page.locator('#minimap-coords').textContent()) ?? '';
@@ -468,4 +497,180 @@ test('shows Austin minimap and restores last location from cookie on reload', as
     const resetCookie = await decodeLocationCookie(page);
     expect(Number(resetCookie?.z)).toBeGreaterThan(-236);
     expect(Number(resetCookie?.z)).toBeLessThan(-224);
+});
+
+test('default world boots the Austin I-35 corridor with streaming, vehicle and minimap', async ({ page, baseURL }) => {
+    test.setTimeout(90000);
+    const origin = new URL(baseURL ?? 'http://127.0.0.1:4173').origin;
+    const externalRequests: string[] = [];
+    const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
+    page.on('request', (request) => {
+        try {
+            const url = new URL(request.url());
+            if ((url.protocol === 'http:' || url.protocol === 'https:') && url.origin !== origin) {
+                externalRequests.push(request.url());
+            }
+        } catch {
+            // ignore
+        }
+    });
+    page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') consoleErrors.push(message.text());
+    });
+    await page.goto('/');
+    const view = await waitForReady(page);
+    await expect(page.locator('html')).toHaveAttribute('data-world', 'austin');
+    expect(view.scene?.rootName).toBe('AmeriDriveAustin');
+    expect(view.scene?.entities).toEqual(
+        expect.arrayContaining([
+            'AustinDrawRoot',
+            'VehicleChassis',
+            'MainCamera',
+            'wheel-fl',
+            'wheel-fr',
+            'wheel-rl',
+            'wheel-rr'
+        ])
+    );
+    expect(view.scene?.hasStarterCube).toBe(false);
+    expect(view.ammoProbe?.physicsWorldInstalled).toBe(true);
+    expect(view.vehicle?.ready).toBe(true);
+    expect(view.vehicle?.wheelContactCount).toBeGreaterThan(0);
+    expect(view.world?.mode).toBe('austin');
+    expect(view.world?.chunks?.chunksTotal).toBe(12);
+    expect(view.world?.chunks?.chunksLoaded).toBeGreaterThan(0);
+    expect(view.world?.originRevision).toBeGreaterThanOrEqual(1);
+    expect(view.map?.lat).toBeGreaterThan(30.48);
+    expect(view.map?.lat).toBeLessThan(30.53);
+    expect(view.map?.lon).toBeGreaterThan(-97.72);
+    expect(view.map?.lon).toBeLessThan(-97.64);
+    await expect(page.locator('#hud-runtime')).toContainText('austin-corridor');
+    await expect(page.locator('#minimap-panel')).toBeVisible();
+    await expect(page.locator('#minimap-coords')).toContainText('°N');
+    expect(await minimapInkPixels(page)).toBeGreaterThan(20);
+
+    // Drive briefly on I-35 southbound.
+    const startVehicle = await vehicle(page);
+    const startLogical = view.world?.logicalPosition ?? [0, 0];
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(
+        (startZ) => {
+            const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
+            return (diag?.vehicle?.speedKmh ?? 0) > 8 && (diag?.world?.logicalPosition?.[1] ?? startZ) > startZ + 2;
+        },
+        startLogical[1],
+        { timeout: 25000 }
+    );
+    await page.keyboard.up('KeyW');
+    const moved = await vehicle(page);
+    const movedLogical = (await diagnostics(page))?.world?.logicalPosition ?? [0, 0];
+    expect(moved.speedKmh).toBeGreaterThan(5);
+    expect(movedLogical[1]).toBeGreaterThan((startLogical[1] as number) + 2);
+    expect(startVehicle.ready).toBe(true);
+    expect(externalRequests).toEqual([]);
+    expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
+});
+
+test('Austin map overlay searches destinations, plans routes with alternatives and shows guidance', async ({
+    page
+}) => {
+    test.setTimeout(90000);
+    await page.goto('/');
+    await waitForReady(page);
+    await page.keyboard.press('KeyM');
+    await expect(page.locator('#map-overlay')).toBeVisible();
+    await page.locator('#map-search-input').fill('Buc-ee');
+    await expect(page.locator('.map-result').first()).toBeVisible({ timeout: 5000 });
+    await expect(page.locator('.map-result').first()).toContainText("Buc-ee's");
+    await page.locator('.map-result').first().click();
+    await page.waitForFunction(
+        () => {
+            const nav = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.nav;
+            return nav?.status === 'navigating' && nav.totalDistanceM > 40000;
+        },
+        undefined,
+        { timeout: 10000 }
+    );
+    const view = await diagnostics(page);
+    expect(view?.nav?.destinationTitle).toContain("Buc-ee's");
+    expect(view?.nav?.totalDistanceM).toBeGreaterThan(40000);
+    expect(view?.nav?.totalDistanceM).toBeLessThan(60000);
+    expect(view?.nav?.routeOptions).toBeGreaterThanOrEqual(2);
+    expect(view?.nav?.currentInstruction?.instruction.length ?? 0).toBeGreaterThan(5);
+    expect(view?.nav?.routeRevision).toBeGreaterThanOrEqual(1);
+    await expect(page.locator('#map-route-options .map-route-option').first()).toBeVisible();
+    // Select the first alternative route.
+    const altCount = await page.locator('#map-route-options .map-route-option').count();
+    expect(altCount).toBeGreaterThanOrEqual(2);
+    await page.locator('#map-route-options .map-route-option').nth(1).click();
+    await page.waitForFunction(
+        () =>
+            ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.nav?.selectedAlternative ??
+                0) === 1,
+        undefined,
+        { timeout: 5000 }
+    );
+    const routed = await diagnostics(page);
+    expect(routed?.nav?.selectedAlternative).toBe(1);
+    // Map canvas has rendered content.
+    const ink = await page.evaluate(() => {
+        const canvas = document.getElementById('map-canvas') as HTMLCanvasElement | null;
+        if (!canvas) return 0;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return 0;
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let nonBg = 0;
+        for (let i = 0; i < data.length; i += 4 * 503) {
+            if (data[i] + data[i + 1] + data[i + 2] > 90) nonBg++;
+        }
+        return nonBg;
+    });
+    expect(ink).toBeGreaterThan(50);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#map-overlay')).toBeHidden();
+    await expect(page.locator('#nav-banner')).toBeVisible();
+    await expect(page.locator('#nav-destination')).toContainText("Buc-ee's");
+    await expect(page.locator('#nav-instruction-text')).not.toBeEmpty();
+    await expect(page.locator('#nav-trip')).toContainText('km');
+});
+
+test('Austin cookie location restores Buda position, streams far chunks and rebases the floating origin', async ({
+    context,
+    page,
+    baseURL
+}) => {
+    test.setTimeout(90000);
+    const origin = new URL(baseURL ?? 'http://127.0.0.1:4173').origin;
+    const encoded = encodeURIComponent('v=1&x=-8061.000&y=0.950&z=20390.000&h=-26.00');
+    await context.addCookies([{ name: 'ameridrive_location', value: encoded, url: origin }]);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/');
+    const view = await waitForReady(page);
+    expect(view.map?.restoredFromCookie).toBe(true);
+    expect(view.world?.originRevision).toBeGreaterThanOrEqual(1);
+    const logical = view.world?.logicalPosition ?? [0, 0];
+    expect(Math.abs(logical[0] - -8061)).toBeLessThan(25);
+    expect(Math.abs(logical[1] - 20390)).toBeLessThan(25);
+    const local = view.vehicle?.position ?? [999, 999, 999];
+    expect(Math.hypot(local[0], local[2])).toBeLessThan(50);
+    const active = view.world?.chunks?.activeChunkKeys ?? [];
+    expect(active.length).toBeGreaterThan(0);
+    expect(active.some((key) => /austin-z(09|10|11)/.test(key))).toBe(true);
+    expect(view.map?.lat).toBeGreaterThan(30.06);
+    expect(view.map?.lat).toBeLessThan(30.11);
+    expect(view.map?.lon).toBeGreaterThan(-97.86);
+    expect(view.map?.lon).toBeLessThan(-97.79);
+    await expect(page.locator('#minimap-coords')).toContainText('30.08');
+    expect(errors).toEqual([]);
+
+    await page.reload();
+    const restored = await waitForReady(page);
+    expect(restored.map?.restoredFromCookie).toBe(true);
+    const logical2 = restored.world?.logicalPosition ?? [0, 0];
+    expect(Math.abs(logical2[0] - -8061)).toBeLessThan(30);
+    expect(Math.abs(logical2[1] - 20390)).toBeLessThan(30);
 });

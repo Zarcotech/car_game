@@ -34,6 +34,24 @@
             </div>
         </section>
 
+        <section id="nav-banner" class="nav-banner" hidden>
+            <div class="nav-banner-top">
+                <span id="nav-destination" class="nav-destination"></span>
+                <span id="nav-status" class="nav-status">Navigating</span>
+            </div>
+            <div class="nav-instruction-row">
+                <span id="nav-maneuver" class="nav-maneuver">⬆</span>
+                <div class="nav-instruction-copy">
+                    <p id="nav-instruction-text" class="nav-instruction-text"></p>
+                    <p id="nav-instruction-meta" class="nav-instruction-meta"></p>
+                </div>
+            </div>
+            <div class="nav-banner-bottom">
+                <span id="nav-trip" class="nav-trip"></span>
+                <span id="nav-exit" class="nav-exit"></span>
+            </div>
+        </section>
+
         <aside id="hud" class="hud drive-hud" hidden>
             <div class="drive-hud-top">
                 <div class="speed-cluster">
@@ -73,6 +91,46 @@
             <p class="hud-runtime" id="hud-runtime"></p>
             <p class="hud-attribution" id="hud-attribution"></p>
         </aside>
+
+        <div id="map-overlay" class="map-overlay" hidden>
+            <section class="map-panel" aria-label="Austin navigation map">
+                <header class="map-header">
+                    <div class="map-title-wrap">
+                        <p class="map-kicker">AmeriDrive Navigation</p>
+                        <h2>Austin, TX</h2>
+                    </div>
+                    <div class="map-search-wrap">
+                        <input
+                            id="map-search-input"
+                            class="map-search-input"
+                            type="search"
+                            placeholder="Search: Buc-ee's, gas, Exit 238A, Austin, Buda…"
+                            autocomplete="off"
+                            spellcheck="false"
+                        />
+                        <div id="map-search-results" class="map-search-results" hidden></div>
+                    </div>
+                    <button id="map-close" class="map-close" type="button">Close (Esc)</button>
+                </header>
+                <div class="map-body">
+                    <canvas id="map-canvas" width="1000" height="620" aria-label="Austin corridor map"></canvas>
+                    <aside class="map-side">
+                        <div id="map-route-options" class="map-route-options"></div>
+                        <div class="map-quick-wrap">
+                            <p class="map-side-title">Quick destinations</p>
+                            <div id="map-quick" class="map-quick"></div>
+                        </div>
+                        <p id="map-hint" class="map-hint">
+                            M / Esc to close · Drag to pan · Scroll to zoom · Click a POI dot to route
+                        </p>
+                        <p class="map-attribution">
+                            Austin I-35 corridor dev pack (curated fixture; production packs planned from OSM/Geofabrik,
+                            TIGER/Line, USGS 3DEP with ODbL attribution).
+                        </p>
+                    </aside>
+                </div>
+            </section>
+        </div>
 
         <div id="boot-overlay" class="boot-overlay" role="status" aria-live="polite">
             <section class="boot-card" aria-labelledby="boot-title">

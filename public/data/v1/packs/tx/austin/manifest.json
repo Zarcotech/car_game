@@ -1,0 +1,55 @@
+{
+    "format": "ameridrive-data-manifest",
+    "manifestVersion": 1,
+    "datasetId": "austin-corridor",
+    "datasetVersion": "2.0.0",
+    "payloadSchemaVersion": 1,
+    "sourceSnapshot": "2026-12-17",
+    "generatedBy": "tools/gis/build-austin-corridor.ts",
+    "coordinateSystem": {
+        "horizontal": "WGS84 (EPSG:4326); JSON decimal degrees in corridor pack",
+        "storageEncoding": "gzip-compressed minified JSON, [lon, lat] decimal-degree polylines",
+        "engineFrame": "local ENU meters, right-handed, +X east, +Y up, +Z south (north = -Z), anchored at 30.2672,-97.7431",
+        "tileAddressing": "Web Mercator XYZ quadtree (EPSG:3857), addressing only; never used for distances or physics"
+    },
+    "verticalDatum": "orthometric meters (approximate curated NAVD88-style elevations; not survey-grade)",
+    "attribution": [
+        {
+            "layer": "curated-corridor-fixture",
+            "source": "AmeriDrive curated Austin I-35 corridor fixture",
+            "license": "Project-owned dev fixture (no OSM or third-party data)",
+            "text": "Curated Austin I-35 dev corridor — geographically faithful, not an OSM extract; not for navigation"
+        },
+        {
+            "layer": "planned-production-road-graph",
+            "source": "OpenStreetMap contributors via Geofabrik Texas extracts",
+            "license": "ODbL 1.0",
+            "licenseUrl": "https://opendatacommons.org/licenses/odbl/1-0/",
+            "text": "Planned production road graph: © OpenStreetMap contributors (ODbL 1.0); data available under the Open Database License"
+        },
+        {
+            "layer": "planned-production-boundaries-roads",
+            "source": "U.S. Census Bureau TIGER/Line",
+            "license": "Public domain",
+            "text": "Planned production boundaries/roads: U.S. Census Bureau TIGER/Line (public domain)"
+        },
+        {
+            "layer": "planned-production-terrain",
+            "source": "USGS 3DEP",
+            "license": "Public domain",
+            "text": "Planned production terrain: USGS 3DEP (public domain)"
+        }
+    ],
+    "files": [
+        {
+            "id": "austin-corridor-pack",
+            "path": "corridor.json.gz",
+            "kind": "austin-corridor",
+            "bytes": 17130,
+            "uncompressedBytes": 105997,
+            "encoding": "gzip",
+            "sha256": "ab1cf757ec6f80a4f0ad7d063878eb9fe3355ca3f4dc440c4ddbe5e318db43a2",
+            "schemaVersion": 1
+        }
+    ]
+}

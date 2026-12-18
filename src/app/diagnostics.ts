@@ -1,7 +1,9 @@
 import type { SampleGraphStats } from '../data/formats/sampleGraph.ts';
 import type { VehicleSnapshot } from '../gameplay/vehicle/types.ts';
+import type { NavSnapshot } from '../navigation/NavSession.ts';
 import type { AmmoProbeResult } from '../physics/ammo/ammoLoader.ts';
 import type { GraphicsBackendInfo } from '../platform/graphics/device.ts';
+import type { AustinWorldStats } from '../world/austin/austinWorldTypes.ts';
 
 export type BootStage =
     | 'booting'
@@ -56,6 +58,31 @@ export interface MapDiagnostics {
     restoredFromCookie: boolean;
 }
 
+export interface WorldDiagnostics {
+    mode: 'austin' | 'track';
+    originRevision: number;
+    originX: number;
+    originZ: number;
+    logicalPosition: [number, number];
+    chunks?: AustinWorldStats;
+}
+
+export interface NavDiagnostics {
+    status: NavSnapshot['status'];
+    destinationTitle: string | null;
+    totalDistanceM: number;
+    remainingDistanceM: number;
+    remainingDurationS: number;
+    routeOptions: number;
+    selectedAlternative: number;
+    routeRevision: number;
+    currentInstruction: NavSnapshot['currentInstruction'];
+    upcomingExit: NavSnapshot['upcomingExit'];
+    offRoute: boolean;
+    arrived: boolean;
+    message: string | null;
+}
+
 export interface BootDiagnostics {
     stage: BootStage;
     progressEvents: number;
@@ -65,6 +92,8 @@ export interface BootDiagnostics {
     scene?: SceneDiagnostics;
     simulation?: SimulationDiagnostics;
     vehicle?: VehicleSnapshot;
+    world?: WorldDiagnostics;
+    nav?: NavDiagnostics;
     map?: MapDiagnostics;
     ammoProbe?: AmmoProbeDiagnostics | null;
     error?: string;
