@@ -275,8 +275,9 @@ export class DriveSession {
     };
 
     private freshSnapshot(ready: boolean): VehicleSnapshot {
-        const spawn = this.scene.spawn;
         const chassis = this.scene.chassis;
+        const position = chassis.getPosition();
+        const euler = chassis.getEulerAngles();
         chassis.getRotation().transformVector(FORWARD_LOCAL, this.forward);
         const headingDeg = Math.atan2(this.forward.x, this.forward.z) * RAD_TO_DEG;
         return {
@@ -290,8 +291,8 @@ export class DriveSession {
             steer: 0,
             handbrake: false,
             cameraMode: this.camera.mode,
-            position: [spawn.position[0], spawn.position[1], spawn.position[2]] as Vec3Tuple,
-            rotationDeg: [spawn.rotationDeg[0], spawn.rotationDeg[1], spawn.rotationDeg[2]] as Vec3Tuple,
+            position: [position.x, position.y, position.z] as Vec3Tuple,
+            rotationDeg: [euler.x, euler.y, euler.z] as Vec3Tuple,
             headingDeg,
             steerAngleRad: 0,
             engineForceN: 0,
