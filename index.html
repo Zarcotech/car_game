@@ -14,23 +14,43 @@
     <body>
         <canvas id="application-canvas" aria-label="AmeriDrive 3D viewport"></canvas>
 
-        <aside id="hud" class="hud" hidden>
-            <p class="hud-kicker">AmeriDrive · Application bootstrap</p>
-            <h2 class="hud-title">Application ready</h2>
-            <dl class="hud-grid">
-                <div>
-                    <dt>Backend</dt>
-                    <dd id="hud-backend">—</dd>
+        <aside id="hud" class="hud drive-hud" hidden>
+            <div class="drive-hud-top">
+                <div class="speed-cluster">
+                    <span class="speed-value" id="hud-speed">0</span>
+                    <span class="speed-unit">km/h</span>
                 </div>
-                <div>
-                    <dt>Quality</dt>
-                    <dd id="hud-quality">—</dd>
+                <div class="drive-meta">
+                    <span class="gear-pill" id="hud-gear">N</span>
+                    <span class="meta-item"
+                        ><span class="meta-label">Camera</span><span id="hud-camera">Chase</span></span
+                    >
+                    <span class="meta-item"
+                        ><span class="meta-label">Input</span><span id="hud-input-source">Keyboard</span></span
+                    >
                 </div>
-                <div class="hud-grid-wide">
-                    <dt>Dataset</dt>
-                    <dd id="hud-dataset">—</dd>
+            </div>
+            <div class="pedal-bars">
+                <div class="pedal-row">
+                    <span class="pedal-label">Throttle</span>
+                    <div class="pedal-track"><div class="pedal-fill pedal-throttle" id="hud-throttle"></div></div>
                 </div>
-            </dl>
+                <div class="pedal-row">
+                    <span class="pedal-label">Brake</span>
+                    <div class="pedal-track"><div class="pedal-fill pedal-brake" id="hud-brake"></div></div>
+                </div>
+            </div>
+            <div class="drive-stats">
+                <span>Resets <b id="hud-resets">0</b></span>
+                <span>Collisions <b id="hud-collisions">0</b></span>
+                <span id="hud-status">Ready</span>
+            </div>
+            <p class="hud-controls">
+                <kbd>W</kbd>/<kbd>↑</kbd> Throttle · <kbd>S</kbd>/<kbd>↓</kbd> Brake/Reverse · <kbd>A</kbd
+                ><kbd>D</kbd>/<kbd>←</kbd><kbd>→</kbd> Steer · <kbd>Space</kbd> Handbrake · <kbd>C</kbd> Camera ·
+                <kbd>R</kbd> Reset
+            </p>
+            <p class="hud-runtime" id="hud-runtime"></p>
             <p class="hud-attribution" id="hud-attribution"></p>
         </aside>
 

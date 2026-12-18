@@ -1,9 +1,17 @@
 import type { SampleGraphStats } from '../data/formats/sampleGraph.ts';
+import type { VehicleSnapshot } from '../gameplay/vehicle/types.ts';
 import type { AmmoProbeResult } from '../physics/ammo/ammoLoader.ts';
 import type { GraphicsBackendInfo } from '../platform/graphics/device.ts';
 
 export type BootStage =
-    'booting' | 'loading-data' | 'creating-graphics' | 'probing-ammo' | 'starting-app' | 'ready' | 'error';
+    | 'booting'
+    | 'loading-data'
+    | 'creating-graphics'
+    | 'probing-ammo'
+    | 'starting-app'
+    | 'initializing-game'
+    | 'ready'
+    | 'error';
 
 export interface BootProgressSnapshot {
     phase: string;
@@ -28,10 +36,16 @@ export interface DatasetDiagnostics {
     attributionText: string;
 }
 
-export interface ApplicationSceneDiagnostics {
+export interface SceneDiagnostics {
     rootName: string;
     entities: string[];
     hasStarterCube: boolean;
+}
+
+export interface SimulationDiagnostics {
+    fixedTimeStep: number;
+    maxSubSteps: number;
+    vehicleReady: boolean;
 }
 
 export interface BootDiagnostics {
@@ -40,7 +54,9 @@ export interface BootDiagnostics {
     lastProgress?: BootProgressSnapshot;
     backend?: GraphicsBackendInfo;
     dataset?: DatasetDiagnostics;
-    scene?: ApplicationSceneDiagnostics;
+    scene?: SceneDiagnostics;
+    simulation?: SimulationDiagnostics;
+    vehicle?: VehicleSnapshot;
     ammoProbe?: AmmoProbeDiagnostics | null;
     error?: string;
 }

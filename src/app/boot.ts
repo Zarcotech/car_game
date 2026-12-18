@@ -15,15 +15,17 @@ import {
 import type { FetchLike } from '../data/sources/http.ts';
 import { loadSampleDataset } from '../data/sources/sampleDataset.ts';
 import type { LoadedSampleDataset } from '../data/sources/sampleDataset.ts';
+import { DriveSession } from '../gameplay/vehicle/DriveSession.ts';
 import { loadAmmo } from '../physics/ammo/ammoLoader.ts';
 import { parseBackendPreference } from '../platform/graphics/backend.ts';
 import { createGameGraphicsDevice } from '../platform/graphics/device.ts';
 import type { GraphicsBackendInfo } from '../platform/graphics/device.ts';
 import { getQualityPreset, parseQualityPreference } from '../platform/graphics/quality.ts';
 import type { QualityTier } from '../platform/graphics/quality.ts';
-import { createApplicationScene } from '../rendering/scene/applicationScene.ts';
-import type { ApplicationScene } from '../rendering/scene/applicationScene.ts';
 import { BootScreen } from '../ui/boot/BootScreen.ts';
+import { DriveHud } from '../ui/hud/DriveHud.ts';
+import { createTestTrackScene } from '../world/testTrack/createTestTrackScene.ts';
+import type { TestTrackScene } from '../world/testTrack/testTrackTypes.ts';
 
 import type { AmmoProbeDiagnostics, BootDiagnostics, DatasetDiagnostics } from './diagnostics.ts';
 
@@ -36,7 +38,9 @@ export interface BootOptions {
 
 export interface BootResult {
     app: AppBase;
-    scene: ApplicationScene;
+    scene: TestTrackScene;
+    drive: DriveSession;
+    hud: DriveHud;
     backend: GraphicsBackendInfo;
     dataset: LoadedSampleDataset;
     diagnostics: BootDiagnostics;
@@ -61,8 +65,9 @@ function datasetLabel(dataset: LoadedSampleDataset): string {
 /**
  * AmeriDrive application entry point: shows the boot UI, loads and verifies
  * the small Austin sample through the offline-to-browser data pipeline,
- * creates the graphics device with WebGPU→WebGL2 fallback, optionally probes
- * the Ammo WASM path, and starts the real PlayCanvas application stage.
+ * creates the graphics device with WebGPU→WebGL2 fallback, loads the
+ * self-hosted Ammo physics payload, builds the M1 test track and starts the
+ * live DriveSession.
  */
 export async function boot(options: BootOptions = {}): Promise<BootResult | null> {
     const root = document.documentElement;
@@ -74,6 +79,9 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
 
     let resizeHandler: (() => void) | null = null;
     let app: AppBase | null = null;
+    let scene: TestTrackScene | null = null;
+    let drive: DriveSession | null = null;
+    let updateHandler: ((dt: number) => void) | null = null;
     let disposed = false;
 
     try {
@@ -86,6 +94,7 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         if (probe !== null && probe !== '' && probe !== 'ammo') {
             throw new Error(`Unknown probe "${probe}". Supported: ?probe=ammo`);
         }
+
         diagnostics.stage = 'loading-data';
         screen.setLoading('Loading Austin sample dataset', 'Fetching manifest and verifying artifacts');
         const dataset = await loadSampleDataset({
@@ -131,26 +140,26 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         root.dataset.backend = info.selected;
         root.dataset.quality = info.qualityTier;
 
-        let ammoProbe: AmmoProbeDiagnostics | null = null;
-        if (probe === 'ammo') {
-            diagnostics.stage = 'probing-ammo';
-            screen.setLoading('Probing Ammo physics payload', 'Loading self-hosted WASM module');
-            const result = await loadAmmo({ baseUri });
-            ammoProbe = { ...result, physicsWorldInstalled: false, dynamicsWorldReady: false };
-            diagnostics.ammoProbe = ammoProbe;
-        } else {
-            diagnostics.ammoProbe = null;
-        }
+        diagnostics.stage = 'probing-ammo';
+        screen.setLoading('Loading physics', 'Loading self-hosted Ammo WASM module');
+        const ammoResult = await loadAmmo({ baseUri });
+        const ammoProbe: AmmoProbeDiagnostics = {
+            ...ammoResult,
+            physicsWorldInstalled: false,
+            dynamicsWorldReady: false
+        };
+        diagnostics.ammoProbe = ammoProbe;
 
         diagnostics.stage = 'starting-app';
-        screen.setLoading('Starting PlayCanvas', 'Initializing AmeriDrive application stage');
+        screen.setLoading('Starting PlayCanvas', 'Initializing M1 vehicle test track');
         const createOptions = new AppOptions();
         createOptions.graphicsDevice = device;
         createOptions.componentSystems = [
             RenderComponentSystem,
             CameraComponentSystem,
             LightComponentSystem,
-            ...(ammoProbe ? [RigidBodyComponentSystem, CollisionComponentSystem] : [])
+            RigidBodyComponentSystem,
+            CollisionComponentSystem
         ];
         createOptions.resourceHandlers = [TextureHandler, ContainerHandler];
 
@@ -168,27 +177,42 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         const removeResize = resizeHandler;
         app.on('destroy', () => window.removeEventListener('resize', removeResize));
 
-        const applicationScene = createApplicationScene(app);
+        diagnostics.stage = 'initializing-game';
+        screen.setLoading('Building test track', 'Spawning vehicle and static colliders');
+        scene = createTestTrackScene(app);
         diagnostics.scene = {
-            rootName: applicationScene.root.name,
-            entities: applicationScene.root.children.map((child) => child.name),
+            rootName: scene.root.name,
+            entities: scene.root.children.map((child) => child.name),
             hasStarterCube: app.root.findByName('cube') !== null
         };
 
-        if (ammoProbe) {
-            const rigidBodySystem = (
-                app.systems as unknown as {
-                    rigidbody?: RigidBodyComponentSystem;
-                }
-            ).rigidbody;
-            const physicsWorld = rigidBodySystem?.physicsWorld ?? null;
-            const dynamicsWorld = rigidBodySystem?.dynamicsWorld ?? null;
-            ammoProbe.physicsWorldInstalled = Boolean(physicsWorld);
-            ammoProbe.dynamicsWorldReady = Boolean(dynamicsWorld);
-            if (!physicsWorld || !dynamicsWorld) {
-                throw new Error('Ammo loaded but the PlayCanvas Ammo physics world was not installed');
+        const rigidBodySystem = (
+            app.systems as unknown as {
+                rigidbody?: RigidBodyComponentSystem;
             }
+        ).rigidbody;
+        const physicsWorld = rigidBodySystem?.physicsWorld ?? null;
+        const dynamicsWorld = rigidBodySystem?.dynamicsWorld ?? null;
+        const physicsTimestep = rigidBodySystem?.fixedTimeStep ?? 1 / 60;
+        const physicsMaxSubSteps = rigidBodySystem?.maxSubSteps ?? 10;
+        ammoProbe.physicsWorldInstalled = Boolean(physicsWorld);
+        ammoProbe.dynamicsWorldReady = Boolean(dynamicsWorld);
+        if (!physicsWorld || !dynamicsWorld || !rigidBodySystem) {
+            throw new Error('Ammo loaded but the PlayCanvas Ammo physics world was not installed');
         }
+
+        const currentScene = scene;
+        drive = new DriveSession({ app, scene: currentScene });
+        diagnostics.simulation = {
+            fixedTimeStep: physicsTimestep,
+            maxSubSteps: physicsMaxSubSteps,
+            vehicleReady: false
+        };
+
+        const hud = new DriveHud();
+        const initialSnapshot = drive.update(0);
+        diagnostics.vehicle = initialSnapshot;
+        diagnostics.simulation.vehicleReady = initialSnapshot.ready;
 
         const preset = getQualityPreset(info.qualityTier as QualityTier);
         const backendText = info.selected === 'webgpu' ? 'WebGPU' : 'WebGL 2';
@@ -199,12 +223,36 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
             dataset: datasetLabel(dataset),
             attribution: dataset.attributionText
         });
+        hud.setRuntime(
+            `${backendText} · ${info.qualityTier} quality · ${dataset.manifest.datasetId} v${dataset.manifest.datasetVersion}`,
+            dataset.attributionText
+        );
+        hud.update(initialSnapshot);
+
+        let hudAccumulator = 0;
+        const currentDrive = drive;
+        updateHandler = (dt: number): void => {
+            const snapshot = currentDrive.update(dt);
+            diagnostics.vehicle = snapshot;
+            if (diagnostics.simulation) {
+                diagnostics.simulation.vehicleReady = snapshot.ready;
+            }
+            hudAccumulator += dt;
+            if (hudAccumulator >= 0.1) {
+                hudAccumulator = 0;
+                hud.update(snapshot);
+            }
+        };
+        app.on('update', updateHandler);
+
         diagnostics.stage = 'ready';
         root.dataset.bootState = 'ready';
 
         const result: BootResult = {
             app,
-            scene: applicationScene,
+            scene: currentScene,
+            drive: currentDrive,
+            hud,
             backend: info,
             dataset,
             diagnostics,
@@ -213,6 +261,11 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                     return;
                 }
                 disposed = true;
+                if (app && updateHandler) {
+                    app.off('update', updateHandler);
+                }
+                currentDrive.dispose();
+                currentScene.dispose();
                 if (resizeHandler) {
                     window.removeEventListener('resize', resizeHandler);
                 }
@@ -226,6 +279,15 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         diagnostics.error = message;
         root.dataset.bootState = 'error';
         console.error('[AmeriDrive] Boot failed:', error);
+        try {
+            if (app && updateHandler) {
+                app.off('update', updateHandler);
+            }
+            drive?.dispose();
+            scene?.dispose();
+        } catch {
+            // Best-effort cleanup on boot failure.
+        }
         screen.showError(message, () => window.location.reload());
         return null;
     }

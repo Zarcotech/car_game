@@ -33,10 +33,6 @@ export class BootScreen {
     private readonly retryButton: HTMLButtonElement;
     private readonly attribution: HTMLParagraphElement;
     private readonly hud: HTMLElement;
-    private readonly hudBackend: HTMLElement;
-    private readonly hudQuality: HTMLElement;
-    private readonly hudDataset: HTMLElement;
-    private readonly hudAttribution: HTMLElement;
 
     constructor(doc: Document = document) {
         const get = <T extends HTMLElement>(id: string): T => {
@@ -57,10 +53,6 @@ export class BootScreen {
         this.retryButton = get<HTMLButtonElement>('boot-retry');
         this.attribution = get<HTMLParagraphElement>('boot-attribution');
         this.hud = get<HTMLElement>('hud');
-        this.hudBackend = get<HTMLElement>('hud-backend');
-        this.hudQuality = get<HTMLElement>('hud-quality');
-        this.hudDataset = get<HTMLElement>('hud-dataset');
-        this.hudAttribution = get<HTMLElement>('hud-attribution');
     }
 
     setLoading(status: string, detail = ''): void {
@@ -98,10 +90,6 @@ export class BootScreen {
 
     setReady(view: { backend: string; quality: string; dataset: string; attribution: string }): void {
         this.hud.hidden = false;
-        this.hudBackend.textContent = view.backend;
-        this.hudQuality.textContent = view.quality;
-        this.hudDataset.textContent = view.dataset;
-        this.hudAttribution.textContent = view.attribution;
         this.attribution.textContent = view.attribution;
         this.status.textContent = 'Boot complete';
         this.detail.textContent = `${view.dataset} · ${view.backend} · quality ${view.quality}`;

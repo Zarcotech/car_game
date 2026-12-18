@@ -228,3 +228,164 @@ body {
         transition: none;
     }
 }
+
+/* M1 driving HUD */
+.drive-hud {
+    width: min(420px, calc(100vw - 36px));
+}
+
+.drive-hud-top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.speed-cluster {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    line-height: 1;
+}
+
+.speed-value {
+    font-size: 46px;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    font-variant-numeric: tabular-nums;
+}
+
+.speed-unit {
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.drive-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px 12px;
+}
+
+.gear-pill {
+    display: inline-grid;
+    place-items: center;
+    min-width: 34px;
+    height: 30px;
+    padding: 0 8px;
+    border: 1px solid rgb(65 182 230 / 55%);
+    border-radius: 8px;
+    background: rgb(25 61 84 / 55%);
+    color: var(--accent-strong);
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.meta-item {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.meta-label {
+    color: var(--muted);
+    font-size: 9px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+}
+
+.pedal-bars {
+    display: grid;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+.pedal-row {
+    display: grid;
+    grid-template-columns: 54px 1fr;
+    align-items: center;
+    gap: 8px;
+}
+
+.pedal-label {
+    color: var(--muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+}
+
+.pedal-track {
+    height: 6px;
+    overflow: hidden;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 9%);
+}
+
+.pedal-fill {
+    width: 0;
+    height: 100%;
+    border-radius: inherit;
+    transition: width 0.08s linear;
+}
+
+.pedal-throttle {
+    background: linear-gradient(90deg, #3ddc97, #9bf6c8);
+}
+
+.pedal-brake {
+    background: linear-gradient(90deg, #ff7a7a, #ffc1a1);
+}
+
+.drive-stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 14px;
+    margin-top: 12px;
+    color: var(--muted);
+    font-size: 11px;
+}
+
+.drive-stats b {
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+}
+
+.hud-controls {
+    margin: 10px 0 0;
+    color: #93a4ba;
+    font-size: 11px;
+    line-height: 1.7;
+}
+
+.hud-controls kbd {
+    padding: 1px 5px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 6%);
+    color: var(--text);
+    font:
+        10px ui-monospace,
+        SFMono-Regular,
+        Menlo,
+        monospace;
+}
+
+.hud-runtime {
+    margin: 10px 0 0;
+    color: #8492a8;
+    font-size: 10px;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+}
+
+.drive-hud .hud-attribution {
+    margin-top: 8px;
+}
