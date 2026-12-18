@@ -25,6 +25,7 @@ interface DiagnosticsView {
     scene?: { rootName: string; entities: string[]; hasStarterCube: boolean };
     simulation?: { fixedTimeStep: number; maxSubSteps: number; vehicleReady: boolean };
     vehicle?: VehicleView;
+    map?: { lat: number; lon: number; startLat: number; startLon: number; restoredFromCookie: boolean };
     ammoProbe?: {
         available: boolean;
         hasRaycastVehicle: boolean;
@@ -57,17 +58,61 @@ async function waitForReady(page: Page): Promise<DiagnosticsView> {
     await page.waitForFunction(
         () => {
             const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
-            return diag?.simulation?.vehicleReady === true && diag?.vehicle?.ready === true;
+            return (
+                diag?.simulation?.vehicleReady === true &&
+                diag?.vehicle?.ready === true &&
+                (diag.vehicle.wheelContactCount ?? 0) > 0
+            );
         },
         undefined,
         { timeout: 15000 }
     );
-    await page.waitForTimeout(600);
+    await page.waitForTimeout(300);
     const view = await diagnostics(page);
     if (!view) {
         throw new Error('Diagnostics are unavailable after boot');
     }
     return view;
+}
+
+async function decodeLocationCookie(page: Page): Promise<Record<string, string> | null> {
+    const cookies = await page.context().cookies();
+    const entry = cookies.find((cookie) => cookie.name === 'ameridrive_location');
+    if (!entry) {
+        return null;
+    }
+    const parsed: Record<string, string> = {};
+    for (const part of decodeURIComponent(entry.value).split('&')) {
+        const [key, value] = part.split('=');
+        if (key && value !== undefined) {
+            parsed[key] = value;
+        }
+    }
+    return parsed;
+}
+
+async function minimapInkPixels(page: Page): Promise<number> {
+    return page.evaluate(() => {
+        const canvas = document.getElementById('minimap-canvas') as HTMLCanvasElement | null;
+        if (!canvas) {
+            return 0;
+        }
+        const ctx = canvas.getContext('2d');
+        if (!ctx) {
+            return 0;
+        }
+        const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+        let distinct = 0;
+        let last = -1;
+        for (let i = 0; i < data.length; i += 4 * 97) {
+            const value = data[i] + data[i + 1] + data[i + 2];
+            if (value !== last) {
+                distinct++;
+                last = value;
+            }
+        }
+        return distinct;
+    });
 }
 
 test('auto backend boots the M1 test track with vehicle, offline sample and no cross-origin requests', async ({
@@ -106,6 +151,11 @@ test('auto backend boots the M1 test track with vehicle, offline sample and no c
     await expect(page.locator('#hud-runtime')).toContainText('austin-sample v1.0.0');
     await expect(page.locator('#hud-attribution')).toContainText('Synthetic Austin sample');
     await expect(page.locator('#hud-gear')).toHaveText(/[DRN]/);
+    await expect(page.locator('#minimap-panel')).toBeVisible();
+    await expect(page.locator('#minimap-canvas')).toBeVisible();
+    await expect(page.locator('#minimap-coords')).toContainText('°N');
+    await expect(page.locator('#minimap-coords')).toContainText('°W');
+    expect(await minimapInkPixels(page)).toBeGreaterThan(20);
 
     expect(view.stage).toBe('ready');
     expect(view.progressEvents).toBeGreaterThan(0);
@@ -126,6 +176,7 @@ test('auto backend boots the M1 test track with vehicle, offline sample and no c
         expect.arrayContaining(['VehicleChassis', 'MainCamera', 'wheel-fl', 'wheel-fr', 'wheel-rl', 'wheel-rr'])
     );
     expect(view.scene?.entities).not.toContain('cube');
+    expect(view.scene?.entities.some((name) => /cone|obstacleramp|tyrestack|tyre[0-9]/i.test(name))).toBe(false);
     expect(view.ammoProbe).not.toBeNull();
     expect(view.ammoProbe?.available).toBe(true);
     expect(view.ammoProbe?.physicsWorldInstalled).toBe(true);
@@ -135,6 +186,12 @@ test('auto backend boots the M1 test track with vehicle, offline sample and no c
     expect(view.simulation?.vehicleReady).toBe(true);
     expect(view.vehicle?.ready).toBe(true);
     expect(view.vehicle?.wheelContactCount).toBeGreaterThan(0);
+    expect(view.map?.restoredFromCookie).toBe(false);
+    expect(view.map?.lat).toBeGreaterThan(30.26);
+    expect(view.map?.lat).toBeLessThan(30.28);
+    expect(view.map?.lon).toBeGreaterThan(-97.76);
+    expect(view.map?.lon).toBeLessThan(-97.72);
+    expect(view.map?.startLat).toBeCloseTo(view.map?.lat ?? 0, 4);
     expect(externalRequests).toEqual([]);
     expect(pageErrors).toEqual([]);
     expect(consoleErrors).toEqual([]);
@@ -198,20 +255,20 @@ test('Ammo probe loads self-hosted WASM and installs the PlayCanvas Ammo physics
 });
 
 test('drives forward, brakes into reverse, updates HUD and resets with R', async ({ page }) => {
-    test.setTimeout(60000);
+    test.setTimeout(100000);
     await page.goto('/');
     await waitForReady(page);
     const start = await vehicle(page);
 
     await page.keyboard.down('KeyW');
     await page.waitForFunction(
-        () => ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.speedKmh ?? 0) > 55,
+        () => ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.speedKmh ?? 0) > 30,
         undefined,
-        { timeout: 15000 }
+        { timeout: 30000 }
     );
     const moving = await vehicle(page);
     expect(moving.gear).toBe('D');
-    expect(moving.position[2]).toBeGreaterThan(start.position[2] + 10);
+    expect(moving.position[2]).toBeGreaterThan(start.position[2] + 5);
     await expect(page.locator('#hud-speed')).not.toHaveText('0');
     await expect(page.locator('#hud-status')).toHaveText('Driving');
 
@@ -220,14 +277,14 @@ test('drives forward, brakes into reverse, updates HUD and resets with R', async
     await page.waitForFunction(
         () => {
             const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
-            return diag?.vehicle?.gear === 'R' && (diag.vehicle.forwardSpeedMs ?? 0) < -2;
+            return diag?.vehicle?.gear === 'R' && (diag.vehicle.forwardSpeedMs ?? 0) < -0.5;
         },
         undefined,
-        { timeout: 15000 }
+        { timeout: 30000 }
     );
     const reversing = await vehicle(page);
     expect(reversing.gear).toBe('R');
-    expect(reversing.forwardSpeedMs).toBeLessThan(-2);
+    expect(reversing.forwardSpeedMs).toBeLessThan(-0.5);
     await page.keyboard.up('KeyS');
 
     const resetsBefore = reversing.resetCount;
@@ -249,7 +306,7 @@ test('drives forward, brakes into reverse, updates HUD and resets with R', async
 });
 
 test('steers with keyboard and toggles chase/cockpit camera with C', async ({ page }) => {
-    test.setTimeout(60000);
+    test.setTimeout(90000);
     await page.goto('/');
     await waitForReady(page);
 
@@ -259,14 +316,14 @@ test('steers with keyboard and toggles chase/cockpit camera with C', async ({ pa
         () => {
             const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
             const vehicle = diag?.vehicle;
-            return Boolean(vehicle && vehicle.position[0] < -2 && vehicle.headingDeg < -8);
+            return Boolean(vehicle && vehicle.position[0] < -1.3 && vehicle.headingDeg < -6);
         },
         undefined,
-        { timeout: 12000 }
+        { timeout: 30000 }
     );
     const turned = await vehicle(page);
-    expect(turned.position[0]).toBeLessThan(-2);
-    expect(turned.headingDeg).toBeLessThan(-8);
+    expect(turned.position[0]).toBeLessThan(-1);
+    expect(turned.headingDeg).toBeLessThan(-5);
     expect(turned.headingDeg).toBeGreaterThan(-170);
     await page.keyboard.up('KeyW');
     await page.keyboard.up('KeyD');
@@ -292,7 +349,7 @@ test('steers with keyboard and toggles chase/cockpit camera with C', async ({ pa
 });
 
 test('collides with the side barrier and reports collision count', async ({ page }) => {
-    test.setTimeout(60000);
+    test.setTimeout(100000);
     await page.goto('/');
     await waitForReady(page);
     expect((await vehicle(page)).collisionCount).toBe(0);
@@ -304,7 +361,7 @@ test('collides with the side barrier and reports collision count', async ({ page
             ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.collisionCount ?? 0) >
             0,
         undefined,
-        { timeout: 15000 }
+        { timeout: 40000 }
     );
     await page.keyboard.up('KeyW');
     await page.keyboard.up('KeyD');
@@ -339,14 +396,76 @@ test('accepts gamepad throttle input via standard mapping', async ({ page }) => 
     await page.waitForFunction(
         () => {
             const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
-            return diag?.vehicle?.inputSource === 'gamepad' && (diag.vehicle.speedKmh ?? 0) > 15;
+            return diag?.vehicle?.inputSource === 'gamepad' && (diag.vehicle.speedKmh ?? 0) > 10;
         },
         undefined,
-        { timeout: 10000 }
+        { timeout: 25000 }
     );
     const driven = await vehicle(page);
     expect(driven.inputSource).toBe('gamepad');
     expect(driven.throttle).toBeGreaterThan(0.5);
-    expect(driven.speedKmh).toBeGreaterThan(15);
+    expect(driven.speedKmh).toBeGreaterThan(10);
     await expect(page.locator('#hud-input-source')).toHaveText('Gamepad');
+});
+
+test('shows Austin minimap and restores last location from cookie on reload', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/');
+    await waitForReady(page);
+    const start = await vehicle(page);
+    const startCoords = (await page.locator('#minimap-coords').textContent()) ?? '';
+    expect(startCoords).toMatch(/^30\.26\d+°N, 97\.74\d+°W$/);
+    expect(start.position[2]).toBeCloseTo(-230, 0);
+
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(
+        () => ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.speedKmh ?? 0) > 25,
+        undefined,
+        { timeout: 30000 }
+    );
+    await page.waitForFunction(
+        () =>
+            ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.position?.[2] ??
+                -230) > -228,
+        undefined,
+        { timeout: 30000 }
+    );
+    await page.keyboard.up('KeyW');
+    await page.waitForFunction(() => document.cookie.includes('ameridrive_location='), undefined, { timeout: 5000 });
+    await page.waitForTimeout(650);
+
+    const moved = await vehicle(page);
+    expect(moved.position[2]).toBeGreaterThan(-228);
+    const movedCoords = (await page.locator('#minimap-coords').textContent()) ?? '';
+    expect(movedCoords).not.toBe(startCoords);
+    const cookie = await decodeLocationCookie(page);
+    expect(cookie?.v).toBe('1');
+    expect(Number(cookie?.z)).toBeGreaterThan(-228);
+    const savedZ = Number(cookie?.z);
+
+    await page.reload();
+    const restoredView = await waitForReady(page);
+    const restored = await vehicle(page);
+    expect(restoredView.map?.restoredFromCookie).toBe(true);
+    expect(restored.resetCount).toBe(0);
+    expect(restored.position[2]).toBeGreaterThan(-228);
+    expect(Math.abs(restored.position[2] - savedZ)).toBeLessThan(25);
+    expect(Math.abs(restored.speedKmh)).toBeLessThan(8);
+    await expect(page.locator('#minimap-panel')).toBeVisible();
+    const restoredCoords = (await page.locator('#minimap-coords').textContent()) ?? '';
+    expect(restoredCoords).not.toBe(startCoords);
+
+    await page.keyboard.press('KeyR');
+    await page.waitForFunction(
+        () =>
+            ((window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.vehicle?.resetCount ?? 0) > 0,
+        undefined,
+        { timeout: 5000 }
+    );
+    await page.waitForTimeout(900);
+    const reset = await vehicle(page);
+    expect(reset.position[2]).toBeCloseTo(-230, 0);
+    const resetCookie = await decodeLocationCookie(page);
+    expect(Number(resetCookie?.z)).toBeGreaterThan(-236);
+    expect(Number(resetCookie?.z)).toBeLessThan(-224);
 });

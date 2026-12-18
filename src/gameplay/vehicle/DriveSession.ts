@@ -196,6 +196,38 @@ export class DriveSession {
         this.lastSnapshot = this.freshSnapshot(this.vehicle.ready);
     }
 
+    /**
+     * Restores a persisted pose (e.g. from the location cookie) without
+     * incrementing the reset counter or firing reset UI semantics.
+     */
+    restorePose(pose: { position: Vec3Tuple; headingDeg: number }): void {
+        if (this.disposed) {
+            return;
+        }
+        const [x, y, z] = pose.position;
+        const position = new Vec3(x, y, z);
+        const angles = new Vec3(0, Number.isFinite(pose.headingDeg) ? pose.headingDeg : 0, 0);
+        const rigidbody = this.scene.chassis.rigidbody;
+        if (rigidbody) {
+            rigidbody.teleport(position, angles);
+            rigidbody.linearVelocity = Vec3.ZERO;
+            rigidbody.angularVelocity = Vec3.ZERO;
+            rigidbody.activate();
+        } else {
+            this.scene.chassis.setPosition(position.x, position.y, position.z);
+            this.scene.chassis.setEulerAngles(angles.x, angles.y, angles.z);
+        }
+        this.vehicle.sync();
+        this.vehicle.reset();
+        this.controller.reset();
+        this.input.clear();
+        this.lastCollisionS = Number.NEGATIVE_INFINITY;
+        this.ignoreCollisionsUntilS = this.elapsedS + RESET_SETTLE_S;
+        this.camera.snap(this.scene.chassis);
+        this.vehicle.syncWheelVisuals();
+        this.lastSnapshot = this.freshSnapshot(this.vehicle.ready);
+    }
+
     getSnapshot(): VehicleSnapshot {
         return this.lastSnapshot;
     }

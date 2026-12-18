@@ -62,14 +62,14 @@ export interface VehicleSpec {
 /** Vehicle faces +Z in chassis local space. Wheel order is [FL, FR, RL, RR]. */
 export const VEHICLE_SPEC: VehicleSpec = {
     massKg: 1280,
-    chassisHalfExtents: [0.9, 0.32, 2.15],
+    chassisHalfExtents: [0.92, 0.34, 2.18],
     linearDamping: 0.05,
     angularDamping: 0.4,
     wheels: [
-        { name: 'wheel-fl', localPosition: [-0.84, 0, 1.36], isFront: true, radiusM: 0.34, widthM: 0.24 },
-        { name: 'wheel-fr', localPosition: [0.84, 0, 1.36], isFront: true, radiusM: 0.34, widthM: 0.24 },
-        { name: 'wheel-rl', localPosition: [-0.84, 0, -1.36], isFront: false, radiusM: 0.34, widthM: 0.24 },
-        { name: 'wheel-rr', localPosition: [0.84, 0, -1.36], isFront: false, radiusM: 0.34, widthM: 0.24 }
+        { name: 'wheel-fl', localPosition: [-0.86, 0, 1.38], isFront: true, radiusM: 0.4, widthM: 0.28 },
+        { name: 'wheel-fr', localPosition: [0.86, 0, 1.38], isFront: true, radiusM: 0.4, widthM: 0.28 },
+        { name: 'wheel-rl', localPosition: [-0.86, 0, -1.38], isFront: false, radiusM: 0.4, widthM: 0.28 },
+        { name: 'wheel-rr', localPosition: [0.86, 0, -1.38], isFront: false, radiusM: 0.4, widthM: 0.28 }
     ],
     tuning: {
         suspensionStiffness: 34,
@@ -89,15 +89,15 @@ export const VEHICLE_SPEC: VehicleSpec = {
         reverseFactor: 0.65
     },
     spawn: {
-        position: [0, 0.72, -230],
+        position: [0, 0.86, -230],
         rotationDeg: [0, 0, 0]
     },
     camera: {
-        chaseDistanceM: 6.8,
-        chaseHeightM: 2.6,
+        chaseDistanceM: 7.0,
+        chaseHeightM: 2.85,
         lookAheadM: 3,
         chaseSmoothing: 7,
-        cockpitOffset: [0, 0.78, 0.25],
+        cockpitOffset: [0, 0.82, 0.25],
         baseFovDeg: 58,
         maxFovDeg: 74,
         fovSpeedKmh: 150

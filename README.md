@@ -6,14 +6,15 @@ The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief
 
 ## Status
 
-**M0 is complete and verified; M1 (vehicle test track) is implemented and locally verified (2026-12-17), with independent QA and product-owner sign-off pending.** The current application is a driveable PlayCanvas/Ammo vehicle on a procedural 580 m test track — not yet the Austin open-world slice. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 61/61 unit tests, 9/9 Playwright browser tests, passing fmt/lint/typecheck/data:verify/build, and zero cross-origin runtime requests. Physical reference-Chromebook measurement remains open.
+**M0 is complete and verified; M1 (vehicle test track) is implemented and locally verified (2026-12-17), updated for product-owner feedback, with final QA and product-owner sign-off pending.** The current application is a driveable PlayCanvas/Ammo vehicle on a realistic 580 m Texas highway test corridor anchored in Austin — not yet the Austin open-world slice. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 67/67 unit tests, 10/10 Playwright browser tests, passing fmt/lint/typecheck/data:verify/build, and zero cross-origin runtime requests. Physical reference-Chromebook measurement remains open.
 
 M1 includes:
 
 - Ammo `btRaycastVehicle` port behind a vehicle-simulation boundary, fixed 60 Hz physics / max 10 substeps, reset, collision counting and auto-reset.
 - Chase + cockpit cameras, speed-scaled FOV, keyboard and standard-mapping gamepad controls.
-- 580 m dusk test track with lane markings, barriers, cone slalom, launch ramp, tyre stack, gantry, scenery and shadows; procedural car and wheel visuals.
+- Realistic 580 m three-lane Texas highway test corridor: lane markings, rumble strips, shoulders, W-beam guardrails, overhead guide-sign gantry, delineators, light poles, hill-country horizon and shadows; rugged crossover with 0.40 m tires.
 - Driving HUD with speed, gear, camera/input mode, throttle/brake bars, reset/collision counters and controls legend.
+- **Austin minimap** (downtown/I-35 corridor, start marker, rotating player arrow, live lat/lon coordinates) with the **last location persisted in a first-party cookie** and restored on reload; `R` resets to the Austin start and updates the cookie.
 
 M0 foundations include:
 

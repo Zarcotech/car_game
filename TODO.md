@@ -1,6 +1,6 @@
 # AmeriDrive M0 — Task List
 
-_Last updated: 2026-12-17. All M0 tasks complete. Status values: Done / In progress / Pending / Blocked._
+_Last updated: 2026-12-17. M0 complete; M1 follow-up implemented and locally verified; final QA pending. Status values: Done / In progress / Pending / Blocked._
 
 ## Assignees
 
@@ -47,31 +47,38 @@ _Last updated: 2026-12-17. All M0 tasks complete. Status values: Done / In progr
 
 ## M1 — Vehicle test track task list
 
-_Status values: Done / In progress / Pending / Blocked._
+_Status values: Done / In progress / Pending / Blocked. Follow-up rows 49–55 track product-owner feedback (tires, realistic corridor, Austin minimap, cookie location)._
 
-| #   | Task                                                                                                                                 | Assignee       | Status  | Notes / files                                                                               |
-| --- | ------------------------------------------------------------------------------------------------------------------------------------ | -------------- | ------- | ------------------------------------------------------------------------------------------- |
-| 32  | Create M1 task list and shared contracts (`vehicleSpec`, track types, snapshot)                                                      | Lead           | Done    | `src/gameplay/vehicle/vehicleSpec.ts`, `types.ts`, `src/world/testTrack/testTrackTypes.ts`. |
-| 33  | Delegate gameplay and world tracks to two parallel subagents                                                                         | Lead           | Done    | Max two concurrent subagents.                                                               |
-| 34  | Ammo raycast vehicle port (`btRaycastVehicle`), no per-frame WASM allocations, safe dispose/reset                                    | Gameplay agent | Done    | `src/physics/vehicle/ammoVehicle.ts`.                                                       |
-| 35  | Vehicle controller: throttle/brake/reverse/steer/handbrake, speed-sensitive steering, gear state                                     | Gameplay agent | Done    | `src/gameplay/vehicle/vehicleController.ts`.                                                |
-| 36  | Keyboard + gamepad input manager (WASD/arrows, Space handbrake, R reset, C camera; pad mapping)                                      | Gameplay agent | Done    | `src/input/InputManager.ts`.                                                                |
-| 37  | Chase + cockpit cameras with smoothing/speed FOV and toggle                                                                          | Gameplay agent | Done    | `src/camera/VehicleCameraController.ts`.                                                    |
-| 38  | DriveSession wiring: update loop, reset, collision counting, auto-reset, snapshot, dispose                                           | Gameplay agent | Done    | `src/gameplay/vehicle/DriveSession.ts`.                                                     |
-| 39  | Pure Ammo physics lab test: accelerate to ≥130 km/h, brake, reverse, steer, collide, 30/60/120 Hz fixed-step consistency             | Gameplay agent | Done    | `tests/unit/vehiclePhysics.test.ts`.                                                        |
-| 40  | Test track world: runway ≥550 m (+Z), barriers, start gantry, cone slalom, ramp/obstacles, scenery, lighting/shadows                 | World agent    | Done    | `src/world/testTrack/createTestTrackScene.ts`.                                              |
-| 41  | Vehicle rig: chassis rigidbody+collision, procedural car visuals, four wheel entities, camera                                        | World agent    | Done    | Returns `TestTrackScene` per shared contract; reads `VEHICLE_SPEC`.                         |
-| 42  | Integrate M1 boot: always load Ammo, register physics systems, start test track + DriveSession, remove M0 application stage usage    | Lead           | Done    | `src/app/boot.ts`, `src/app/diagnostics.ts`; delete `applicationScene.ts` if unused.        |
-| 43  | Driving HUD: speedometer km/h, gear, camera mode, controls hint, reset/collision status, diagnostics                                 | Lead           | Done    | `index.html`, `src/styles/app.css`, `src/ui/boot/BootScreen.ts` / new HUD controller.       |
-| 44  | Update Playwright E2E: boot/track scene, accelerate/brake/reverse/reset, steering, camera toggle, collision, gamepad, console errors | Lead           | Done    | `tests/e2e/boot.spec.ts` (rename/extend).                                                   |
-| 45  | Integrate, run fmt/lint/typecheck/unit/data:verify/build/e2e, fresh preview browser check + screenshot                               | Lead + QA      | Done    | Fix issues; verify no cube and no console errors.                                           |
-| 46  | Independent QA review of M1 acceptance criteria                                                                                      | QA agent       | Pending | Launch after integration; read-only report.                                                 |
-| 47  | Update GAME_STATE/MILESTONES/README/TODO with verified M1 results and carried-forward blockers                                       | Lead           | Done    | Performance on physical CB-Low + real WebGPU still open; no M2/world streaming work.        |
-| 48  | Commit M1 and report; stop before M2 pending go-ahead                                                                                | Lead           | Pending | Do not start M2.                                                                            |
+| #   | Task                                                                                                                                 | Assignee           | Status      | Notes / files                                                                                  |
+| --- | ------------------------------------------------------------------------------------------------------------------------------------ | ------------------ | ----------- | ---------------------------------------------------------------------------------------------- |
+| 32  | Create M1 task list and shared contracts (`vehicleSpec`, track types, snapshot)                                                      | Lead               | Done        | `src/gameplay/vehicle/vehicleSpec.ts`, `types.ts`, `src/world/testTrack/testTrackTypes.ts`.    |
+| 33  | Delegate gameplay and world tracks to two parallel subagents                                                                         | Lead               | Done        | Max two concurrent subagents.                                                                  |
+| 34  | Ammo raycast vehicle port (`btRaycastVehicle`), no per-frame WASM allocations, safe dispose/reset                                    | Gameplay agent     | Done        | `src/physics/vehicle/ammoVehicle.ts`.                                                          |
+| 35  | Vehicle controller: throttle/brake/reverse/steer/handbrake, speed-sensitive steering, gear state                                     | Gameplay agent     | Done        | `src/gameplay/vehicle/vehicleController.ts`.                                                   |
+| 36  | Keyboard + gamepad input manager (WASD/arrows, Space handbrake, R reset, C camera; pad mapping)                                      | Gameplay agent     | Done        | `src/input/InputManager.ts`.                                                                   |
+| 37  | Chase + cockpit cameras with smoothing/speed FOV and toggle                                                                          | Gameplay agent     | Done        | `src/camera/VehicleCameraController.ts`.                                                       |
+| 38  | DriveSession wiring: update loop, reset, collision counting, auto-reset, snapshot, dispose                                           | Gameplay agent     | Done        | `src/gameplay/vehicle/DriveSession.ts`.                                                        |
+| 39  | Pure Ammo physics lab test: accelerate to ≥130 km/h, brake, reverse, steer, collide, 30/60/120 Hz fixed-step consistency             | Gameplay agent     | Done        | `tests/unit/vehiclePhysics.test.ts`.                                                           |
+| 40  | Test track world: runway ≥550 m (+Z), barriers, start gantry, cone slalom, ramp/obstacles, scenery, lighting/shadows                 | World agent        | Done        | `src/world/testTrack/createTestTrackScene.ts`.                                                 |
+| 41  | Vehicle rig: chassis rigidbody+collision, procedural car visuals, four wheel entities, camera                                        | World agent        | Done        | Returns `TestTrackScene` per shared contract; reads `VEHICLE_SPEC`.                            |
+| 42  | Integrate M1 boot: always load Ammo, register physics systems, start test track + DriveSession, remove M0 application stage usage    | Lead               | Done        | `src/app/boot.ts`, `src/app/diagnostics.ts`; delete `applicationScene.ts` if unused.           |
+| 43  | Driving HUD: speedometer km/h, gear, camera mode, controls hint, reset/collision status, diagnostics                                 | Lead               | Done        | `index.html`, `src/styles/app.css`, `src/ui/boot/BootScreen.ts` / new HUD controller.          |
+| 44  | Update Playwright E2E: boot/track scene, accelerate/brake/reverse/reset, steering, camera toggle, collision, gamepad, console errors | Lead               | Done        | `tests/e2e/boot.spec.ts` (rename/extend).                                                      |
+| 45  | Integrate, run fmt/lint/typecheck/unit/data:verify/build/e2e, fresh preview browser check + screenshot                               | Lead + QA          | Done        | Fix issues; verify no cube and no console errors.                                              |
+| 46  | Independent QA review of M1 acceptance criteria                                                                                      | QA agent           | Done        | Session `ses_d7932cd6bffevgf2NXidGToS6t`: conditional PASS; findings D1–D3 fixed in follow-up. |
+| 47  | Update GAME_STATE/MILESTONES/README/TODO with verified M1 results and carried-forward blockers                                       | Lead               | Done        | Performance on physical CB-Low + real WebGPU still open; no M2/world streaming work.           |
+| 48  | Commit M1 and report; stop before M2 pending go-ahead                                                                                | Lead               | Pending     | Do not start M2.                                                                               |
+| 49  | Product-owner follow-up: larger tires (0.40 m) + stance/arches                                                                       | Lead + World agent | Done        | Spec + crossover visuals updated; vehicle lab 11/11 pass.                                      |
+| 50  | Product-owner follow-up: remove cones/ramps/tyre stack; realistic Texas highway corridor                                             | World agent        | Done        | 3-lane road, guardrails, guide gantry, delineators, lights, hill horizon; ~140 entities.       |
+| 51  | Austin minimap + downtown/I-35 anchor + live coordinates                                                                             | Lead               | Done        | `Minimap.ts`, `austinAnchor.ts`; Canvas2D, north-up, start marker, player arrow.               |
+| 52  | Cookie-persist last location and restore on reload; reset updates cookie                                                             | Lead               | Done        | `locationCookie.ts`, `DriveSession.restorePose`, boot save every 0.5 s/pagehide; E2E verified. |
+| 53  | Fix M1 QA findings D1 (contact flake), D2 (stale status lines), D3 (perf anecdote)                                                   | Lead               | Done        | Wait for wheelContactCount > 0; docs/status updated; boot kicker M1.                           |
+| 54  | Update E2E for realistic corridor/minimap/cookie; 10/10 pass + fresh preview screenshots                                             | Lead               | Done        | 67 unit / 10 E2E pass; screenshots confirmed corridor/car/minimap/HUD.                         |
+| 55  | Final M1 follow-up QA + docs + commit; stop before M2                                                                                | QA agent + Lead    | In progress | Launch QA follow-up after follow-up commit.                                                    |
 
 ## Blockers / notes
 
 - `general` subagent with `opencode-go/deepseek-v4-pro` failed: provider region restriction. Retried with `opencode-go/deepseek-v4.1-flash`.
 - Physical CB-Low reference Chromebook not acquired/measured; adaptive render scaling/frame pacing not enforced yet.
 - Full Texas/OSM/TIGER/3DEP build spike not run; ODbL legal review open; hosted GitHub CI not run; real WebGPU hardware not exercised.
-- Do not start M1 until M0 is approved.
+- M1 is being finalized with product-owner follow-up (tires, realistic corridor, Austin minimap + cookie location). Do not start M2 until M1 is approved.

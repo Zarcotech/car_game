@@ -14,6 +14,26 @@
     <body>
         <canvas id="application-canvas" aria-label="AmeriDrive 3D viewport"></canvas>
 
+        <section id="minimap-panel" class="minimap-panel" hidden aria-label="Austin, Texas minimap">
+            <div class="minimap-head">
+                <span class="minimap-title">Austin, TX</span>
+                <span class="minimap-coords" id="minimap-coords">—</span>
+            </div>
+            <div class="minimap-canvas-wrap">
+                <canvas
+                    id="minimap-canvas"
+                    width="480"
+                    height="480"
+                    aria-label="Minimap showing your current location in Austin, Texas"
+                ></canvas>
+            </div>
+            <div class="minimap-foot">
+                <span><i class="map-dot map-dot-you"></i>You</span>
+                <span><i class="map-dot map-dot-start"></i>Start · I-35</span>
+                <span class="minimap-note">saved in cookie</span>
+            </div>
+        </section>
+
         <aside id="hud" class="hud drive-hud" hidden>
             <div class="drive-hud-top">
                 <div class="speed-cluster">
@@ -56,7 +76,7 @@
 
         <div id="boot-overlay" class="boot-overlay" role="status" aria-live="polite">
             <section class="boot-card" aria-labelledby="boot-title">
-                <p class="boot-kicker">M0 · Architecture &amp; toolchain</p>
+                <p class="boot-kicker">M1 · Vehicle test track · Austin, TX</p>
                 <h1 id="boot-title">AmeriDrive</h1>
                 <p id="boot-status" class="boot-status">Starting…</p>
                 <div

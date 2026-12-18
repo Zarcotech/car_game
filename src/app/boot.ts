@@ -16,14 +16,17 @@ import type { FetchLike } from '../data/sources/http.ts';
 import { loadSampleDataset } from '../data/sources/sampleDataset.ts';
 import type { LoadedSampleDataset } from '../data/sources/sampleDataset.ts';
 import { DriveSession } from '../gameplay/vehicle/DriveSession.ts';
+import { AUSTIN_TRACK_START_WORLD, worldToAustinGeo } from '../geo/austinAnchor.ts';
 import { loadAmmo } from '../physics/ammo/ammoLoader.ts';
 import { parseBackendPreference } from '../platform/graphics/backend.ts';
 import { createGameGraphicsDevice } from '../platform/graphics/device.ts';
 import type { GraphicsBackendInfo } from '../platform/graphics/device.ts';
 import { getQualityPreset, parseQualityPreference } from '../platform/graphics/quality.ts';
 import type { QualityTier } from '../platform/graphics/quality.ts';
+import { LocationCookie } from '../platform/storage/locationCookie.ts';
 import { BootScreen } from '../ui/boot/BootScreen.ts';
 import { DriveHud } from '../ui/hud/DriveHud.ts';
+import { Minimap } from '../ui/hud/Minimap.ts';
 import { createTestTrackScene } from '../world/testTrack/createTestTrackScene.ts';
 import type { TestTrackScene } from '../world/testTrack/testTrackTypes.ts';
 
@@ -82,7 +85,11 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
     let scene: TestTrackScene | null = null;
     let drive: DriveSession | null = null;
     let updateHandler: ((dt: number) => void) | null = null;
+    let persistHandler: (() => void) | null = null;
+    let visibilityHandler: (() => void) | null = null;
     let disposed = false;
+    const locationCookie = new LocationCookie();
+    const startGeo = worldToAustinGeo(AUSTIN_TRACK_START_WORLD[0], AUSTIN_TRACK_START_WORLD[2]);
 
     try {
         const search = options.search ?? window.location.search;
@@ -210,9 +217,31 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         };
 
         const hud = new DriveHud();
-        const initialSnapshot = drive.update(0);
+        const minimap = new Minimap();
+        drive.update(0);
+        let restoredFromCookie = false;
+        const savedLocation = locationCookie.load();
+        if (savedLocation) {
+            drive.restorePose({
+                position: [savedLocation.x, savedLocation.y, savedLocation.z],
+                headingDeg: savedLocation.headingDeg
+            });
+            restoredFromCookie = true;
+        }
+        const initialSnapshot = drive.getSnapshot();
         diagnostics.vehicle = initialSnapshot;
         diagnostics.simulation.vehicleReady = initialSnapshot.ready;
+        const setMapDiagnostics = (x: number, z: number): void => {
+            const geo = worldToAustinGeo(x, z);
+            diagnostics.map = {
+                lat: geo.lat,
+                lon: geo.lon,
+                startLat: startGeo.lat,
+                startLon: startGeo.lon,
+                restoredFromCookie
+            };
+        };
+        setMapDiagnostics(initialSnapshot.position[0], initialSnapshot.position[2]);
 
         const preset = getQualityPreset(info.qualityTier as QualityTier);
         const backendText = info.selected === 'webgpu' ? 'WebGPU' : 'WebGL 2';
@@ -228,9 +257,33 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
             dataset.attributionText
         );
         hud.update(initialSnapshot);
+        minimap.show();
+        minimap.update(initialSnapshot);
 
         let hudAccumulator = 0;
+        let saveAccumulator = 0;
         const currentDrive = drive;
+        const persistLocation = (): void => {
+            const snapshot = currentDrive.getSnapshot();
+            if (!snapshot.ready) {
+                return;
+            }
+            locationCookie.save({
+                x: snapshot.position[0],
+                y: snapshot.position[1],
+                z: snapshot.position[2],
+                headingDeg: snapshot.headingDeg
+            });
+        };
+        persistHandler = persistLocation;
+        visibilityHandler = (): void => {
+            if (document.visibilityState === 'hidden') {
+                persistLocation();
+            }
+        };
+        window.addEventListener('pagehide', persistHandler);
+        document.addEventListener('visibilitychange', visibilityHandler);
+
         updateHandler = (dt: number): void => {
             const snapshot = currentDrive.update(dt);
             diagnostics.vehicle = snapshot;
@@ -238,9 +291,16 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                 diagnostics.simulation.vehicleReady = snapshot.ready;
             }
             hudAccumulator += dt;
+            saveAccumulator += dt;
+            if (saveAccumulator >= 0.5) {
+                saveAccumulator = 0;
+                persistLocation();
+            }
             if (hudAccumulator >= 0.1) {
                 hudAccumulator = 0;
                 hud.update(snapshot);
+                minimap.update(snapshot);
+                setMapDiagnostics(snapshot.position[0], snapshot.position[2]);
             }
         };
         app.on('update', updateHandler);
@@ -264,6 +324,12 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                 if (app && updateHandler) {
                     app.off('update', updateHandler);
                 }
+                if (persistHandler) {
+                    window.removeEventListener('pagehide', persistHandler);
+                }
+                if (visibilityHandler) {
+                    document.removeEventListener('visibilitychange', visibilityHandler);
+                }
                 currentDrive.dispose();
                 currentScene.dispose();
                 if (resizeHandler) {
@@ -282,6 +348,12 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         try {
             if (app && updateHandler) {
                 app.off('update', updateHandler);
+            }
+            if (persistHandler) {
+                window.removeEventListener('pagehide', persistHandler);
+            }
+            if (visibilityHandler) {
+                document.removeEventListener('visibilitychange', visibilityHandler);
             }
             drive?.dispose();
             scene?.dispose();

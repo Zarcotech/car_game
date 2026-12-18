@@ -48,6 +48,14 @@ export interface SimulationDiagnostics {
     vehicleReady: boolean;
 }
 
+export interface MapDiagnostics {
+    lat: number;
+    lon: number;
+    startLat: number;
+    startLon: number;
+    restoredFromCookie: boolean;
+}
+
 export interface BootDiagnostics {
     stage: BootStage;
     progressEvents: number;
@@ -57,6 +65,7 @@ export interface BootDiagnostics {
     scene?: SceneDiagnostics;
     simulation?: SimulationDiagnostics;
     vehicle?: VehicleSnapshot;
+    map?: MapDiagnostics;
     ammoProbe?: AmmoProbeDiagnostics | null;
     error?: string;
 }

@@ -1,6 +1,6 @@
 # AmeriDrive Requirements Traceability
 
-_Last updated: 2026-12-17. M0 is complete and verified; M1 (vehicle test track) is implemented and locally verified, pending QA/product-owner sign-off. Verified evidence is recorded in [GAME_STATE.md](../GAME_STATE.md); “verified (M0)” below means the listed local checks passed, not that unmeasured hardware or later-milestone gates have passed._
+_Last updated: 2026-12-17. M0 is complete and verified; M1 (vehicle test track, realistic highway corridor, larger tires, Austin minimap + cookie location) is implemented and locally verified, pending final QA/product-owner sign-off. Verified evidence is recorded in [GAME_STATE.md](../GAME_STATE.md); “verified (M0)” below means the listed local checks passed, not that unmeasured hardware or later-milestone gates have passed._
 
 ## Status legend
 

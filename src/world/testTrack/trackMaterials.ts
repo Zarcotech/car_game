@@ -1,7 +1,7 @@
 import { Color, StandardMaterial } from 'playcanvas';
 
 /**
- * Shared material palette for the M1 dusk test-track facility.
+ * Shared material palette for the M1 realistic Texas highway test corridor.
  * Every material is created once and reused across the whole scene to keep
  * shader variants and state changes minimal on Chromebook-class hardware.
  */
@@ -13,13 +13,13 @@ export interface TrackMaterials {
     concrete: StandardMaterial;
     hazardRed: StandardMaterial;
     signBlue: StandardMaterial;
+    signGreen: StandardMaterial;
     signWhite: StandardMaterial;
-    coneOrange: StandardMaterial;
     poleDark: StandardMaterial;
     lampGlow: StandardMaterial;
     mesa: StandardMaterial;
     building: StandardMaterial;
-    rampYellow: StandardMaterial;
+    guardrail: StandardMaterial;
     tyre: StandardMaterial;
     rim: StandardMaterial;
     bodyPaint: StandardMaterial;
@@ -59,7 +59,7 @@ const mat = (
     return m;
 };
 
-/** Builds the full shared material palette for the test track and vehicle rig. */
+/** Builds the full shared material palette for the highway corridor and vehicle rig. */
 export function createTrackMaterials(): TrackMaterials {
     const asphalt = mat([0.075, 0.078, 0.085], { gloss: 0.42, metalness: 0.05 });
     const grass = mat([0.12, 0.18, 0.09], { gloss: 0.1 });
@@ -68,13 +68,13 @@ export function createTrackMaterials(): TrackMaterials {
     const concrete = mat([0.62, 0.61, 0.58], { gloss: 0.15 });
     const hazardRed = mat([0.55, 0.1, 0.09], { emissive: [0.14, 0.02, 0.02] });
     const signBlue = mat([0.07, 0.15, 0.38], { emissive: [0.02, 0.05, 0.14] });
+    const signGreen = mat([0.04, 0.26, 0.15], { emissive: [0.01, 0.09, 0.05] });
     const signWhite = mat([0.9, 0.91, 0.94], { emissive: [0.45, 0.47, 0.5] });
-    const coneOrange = mat([0.85, 0.32, 0.04], { emissive: [0.2, 0.07, 0.01] });
     const poleDark = mat([0.1, 0.1, 0.12], { gloss: 0.3, metalness: 0.4 });
     const lampGlow = mat([0.2, 0.2, 0.2], { emissive: [1.0, 0.85, 0.6], emissiveIntensity: 2.0 });
     const mesa = mat([0.42, 0.26, 0.18], { gloss: 0.05 });
     const building = mat([0.13, 0.14, 0.19], { gloss: 0.25, metalness: 0.2 });
-    const rampYellow = mat([0.8, 0.62, 0.08], { emissive: [0.2, 0.15, 0.01] });
+    const guardrail = mat([0.45, 0.46, 0.48], { gloss: 0.35, metalness: 0.6 });
     const tyre = mat([0.045, 0.045, 0.05], { gloss: 0.25 });
     const rim = mat([0.55, 0.55, 0.58], { gloss: 0.8, metalness: 0.85 });
     const bodyPaint = mat([0.52, 0.07, 0.07], { gloss: 0.7, metalness: 0.35 });
@@ -97,13 +97,13 @@ export function createTrackMaterials(): TrackMaterials {
         concrete,
         hazardRed,
         signBlue,
+        signGreen,
         signWhite,
-        coneOrange,
         poleDark,
         lampGlow,
         mesa,
         building,
-        rampYellow,
+        guardrail,
         tyre,
         rim,
         bodyPaint,
@@ -121,13 +121,13 @@ export function createTrackMaterials(): TrackMaterials {
         concrete,
         hazardRed,
         signBlue,
+        signGreen,
         signWhite,
-        coneOrange,
         poleDark,
         lampGlow,
         mesa,
         building,
-        rampYellow,
+        guardrail,
         tyre,
         rim,
         bodyPaint,
