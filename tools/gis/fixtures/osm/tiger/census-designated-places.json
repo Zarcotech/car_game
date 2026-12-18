@@ -1,0 +1,101 @@
+{
+  "meta": {
+    "retrievedAt": "2026-12-18T17:22:52Z",
+    "source": "U.S. Census Bureau TIGERweb REST",
+    "service": "tigerWMS_Current",
+    "layer": 30,
+    "requestUrl": "https://tigerweb.geo.census.gov/arcgis/rest/services/TIGERweb/tigerWMS_Current/MapServer/30/query?where=1%3D1&geometry=-97.86%2C30.05%2C-97.595%2C30.555&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&f=json&outFields=GEOID%2CNAME%2CBASENAME%2CSTATE%2CPLACE%2CAREALAND&returnGeometry=false",
+    "aoiBbox": [
+      -97.86,
+      30.05,
+      -97.595,
+      30.555
+    ],
+    "license": "Public domain (U.S. Census Bureau TIGER/Line products)",
+    "layerName": "Census Designated Places",
+    "geometry": "none"
+  },
+  "featureCount": 8,
+  "features": [
+    {
+      "attributes": {
+        "GEOID": "4828320",
+        "NAME": "Garfield CDP",
+        "BASENAME": "Garfield",
+        "STATE": "48",
+        "PLACE": "28320",
+        "AREALAND": 31033304
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4810897",
+        "NAME": "Brushy Creek CDP",
+        "BASENAME": "Brushy Creek",
+        "STATE": "48",
+        "PLACE": "10897",
+        "AREALAND": 16274761
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4867082",
+        "NAME": "Shady Hollow CDP",
+        "BASENAME": "Shady Hollow",
+        "STATE": "48",
+        "PLACE": "67082",
+        "AREALAND": 5608762
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4805750",
+        "NAME": "Barton Creek CDP",
+        "BASENAME": "Barton Creek",
+        "STATE": "48",
+        "PLACE": "05750",
+        "AREALAND": 12694469
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4846308",
+        "NAME": "Manchaca CDP",
+        "BASENAME": "Manchaca",
+        "STATE": "48",
+        "PLACE": "46308",
+        "AREALAND": 5065528
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4844162",
+        "NAME": "Lost Creek CDP",
+        "BASENAME": "Lost Creek",
+        "STATE": "48",
+        "PLACE": "44162",
+        "AREALAND": 5174053
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4877196",
+        "NAME": "Wells Branch CDP",
+        "BASENAME": "Wells Branch",
+        "STATE": "48",
+        "PLACE": "77196",
+        "AREALAND": 6294351
+      }
+    },
+    {
+      "attributes": {
+        "GEOID": "4834856",
+        "NAME": "Hornsby Bend CDP",
+        "BASENAME": "Hornsby Bend",
+        "STATE": "48",
+        "PLACE": "34856",
+        "AREALAND": 24344186
+      }
+    }
+  ]
+}

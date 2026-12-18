@@ -8,6 +8,7 @@ import { drawCorridorMap, fitCorridorView } from './CorridorMapRenderer.ts';
 
 export interface NavMapOverlayOptions {
     nav: NavSession;
+    onVisibilityChange?: (open: boolean) => void;
     mapData: CorridorMapData;
     start: [number, number];
     getPlayer: () => WorldPoint & { headingDeg: number };
@@ -27,6 +28,7 @@ export class NavMapOverlay {
     private readonly hint: HTMLElement;
     private readonly closeButton: HTMLButtonElement;
     private readonly nav: NavSession;
+    private readonly onVisibilityChange: ((open: boolean) => void) | undefined;
     private readonly mapData: CorridorMapData;
     private readonly start: [number, number];
     private readonly getPlayer: () => WorldPoint & { headingDeg: number };
@@ -42,6 +44,7 @@ export class NavMapOverlay {
 
     constructor(options: NavMapOverlayOptions) {
         this.nav = options.nav;
+        this.onVisibilityChange = options.onVisibilityChange;
         this.mapData = options.mapData;
         this.start = options.start;
         this.getPlayer = options.getPlayer;
@@ -87,12 +90,17 @@ export class NavMapOverlay {
         this.renderRouteOptions(this.nav.getSnapshot());
         this.draw();
         this.searchInput.focus();
+        this.onVisibilityChange?.(true);
     }
 
     close(): void {
+        if (!this.open) {
+            return;
+        }
         this.open = false;
         this.overlay.hidden = true;
         this.resultsPanel.hidden = true;
+        this.onVisibilityChange?.(false);
     }
 
     update(): void {

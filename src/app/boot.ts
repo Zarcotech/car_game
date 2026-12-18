@@ -138,6 +138,7 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
     let updateHandler: ((dt: number) => void) | null = null;
     let persistHandler: (() => void) | null = null;
     let visibilityHandler: (() => void) | null = null;
+    let pauseKeyHandler: ((event: KeyboardEvent) => void) | null = null;
     let disposed = false;
     let worldMode: WorldMode = 'austin';
     let austinPack: { manifest: unknown; pack: AustinCorridorPack; attributionText: string } | null = null;
@@ -336,7 +337,8 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                 nav,
                 mapData,
                 start: [currentScene.spawn.position[0], currentScene.spawn.position[2]],
-                getPlayer: () => ({ x: logicalX, z: logicalZ, headingDeg: drive?.getSnapshot().headingDeg ?? 0 })
+                getPlayer: () => ({ x: logicalX, z: logicalZ, headingDeg: drive?.getSnapshot().headingDeg ?? 0 }),
+                onVisibilityChange: (open) => setPaused(open)
             });
         }
 
@@ -406,6 +408,26 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         minimap.show();
         minimap.update(initialSnapshot, worldMode === 'austin' ? { x: logicalX, z: logicalZ } : undefined, initialNav);
 
+        const setPaused = (value: boolean): void => {
+            currentDrive.setPaused(value);
+            if (rigidBodySystem) {
+                rigidBodySystem.timeScale = value ? 0 : 1;
+            }
+            diagnostics.paused = value;
+            if (value) {
+                persistLocation();
+            }
+        };
+        pauseKeyHandler = (event: KeyboardEvent): void => {
+            const target = event.target as HTMLElement | null;
+            const typing =
+                target?.tagName === 'INPUT' || target?.tagName === 'TEXTAREA' || target?.isContentEditable === true;
+            if (event.code === 'KeyP' && !typing && !navMap?.isOpen) {
+                event.preventDefault();
+                setPaused(!currentDrive.paused);
+            }
+        };
+        window.addEventListener('keydown', pauseKeyHandler);
         let hudAccumulator = 0;
         let saveAccumulator = 0;
         const currentDrive = drive;
@@ -495,8 +517,23 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                 saveAccumulator = 0;
                 persistLocation();
             }
+            diagnostics.paused = currentDrive.paused;
+            const nearby = currentNav?.getNearestPoiWithDistance({ x: logicalX, z: logicalZ }, 90) ?? null;
+            diagnostics.nearbyPoi = nearby
+                ? {
+                      id: nearby.poi.id,
+                      name: nearby.poi.name,
+                      category: nearby.poi.category,
+                      distanceM: nearby.distanceM
+                  }
+                : null;
             if (hudAccumulator >= 0.1) {
                 hudAccumulator = 0;
+                hud.setNearbyPoi(
+                    nearby
+                        ? `Near ${nearby.poi.name} · ${nearby.poi.category.replace('_', ' ')} · ${Math.round(nearby.distanceM)} m`
+                        : null
+                );
                 hud.update(snapshot);
                 minimap.update(
                     snapshot,
@@ -541,6 +578,9 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
                 if (visibilityHandler) {
                     document.removeEventListener('visibilitychange', visibilityHandler);
                 }
+                if (pauseKeyHandler) {
+                    window.removeEventListener('keydown', pauseKeyHandler);
+                }
                 currentNavMap?.dispose();
                 currentGround?.dispose();
                 currentDrive.dispose();
@@ -567,6 +607,9 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
             }
             if (visibilityHandler) {
                 document.removeEventListener('visibilitychange', visibilityHandler);
+            }
+            if (pauseKeyHandler) {
+                window.removeEventListener('keydown', pauseKeyHandler);
             }
             navMap?.dispose();
             ground?.dispose();

@@ -6,6 +6,7 @@ export type InputSource = 'keyboard' | 'gamepad' | 'none';
 
 export interface VehicleSnapshot {
     ready: boolean;
+    paused: boolean;
     speedKmh: number;
     speedMs: number;
     /** Positive moving forward, negative reversing. */

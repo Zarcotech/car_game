@@ -154,6 +154,21 @@ export class NavSession {
         return this.poiById.get(poiId) ?? null;
     }
 
+    /** Returns nearest POI plus distance within `maxDistanceM` (HUD proximity / fuel lot). */
+    getNearestPoiWithDistance(point: WorldPoint, maxDistanceM: number): { poi: CorridorPoi; distanceM: number } | null {
+        let best: { poi: CorridorPoi; distanceM: number } | null = null;
+        for (const [id, world] of this.poiWorldById) {
+            const dist = Math.hypot(world.x - point.x, world.z - point.z);
+            if (dist <= maxDistanceM && (!best || dist < best.distanceM)) {
+                const poi = this.poiById.get(id);
+                if (poi) {
+                    best = { poi, distanceM: dist };
+                }
+            }
+        }
+        return best;
+    }
+
     /** Returns the nearest POI within `maxDistanceM` of a world point (for map clicks). */
     getNearestPoi(point: WorldPoint, maxDistanceM: number): CorridorPoi | null {
         let best: CorridorPoi | null = null;
@@ -235,8 +250,11 @@ export class NavSession {
             z: this.active.destinationWorld[1]
         });
 
-        // Arrival check (progress near end or within arrival radius of destination).
-        if (remainingM <= this.arrivalRadiusM || destDistance <= this.arrivalRadiusM) {
+        // Arrival requires actually being near the destination or the route end
+        // (not merely projected ahead from a lateral detour).
+        const nearRouteEnd =
+            remainingM <= this.arrivalRadiusM && projection.distanceM <= Math.max(this.arrivalRadiusM, 35);
+        if (destDistance <= this.arrivalRadiusM || nearRouteEnd) {
             this.status = 'arrived';
             this.offRouteTimeS = 0;
             this.snapshot = this.buildSnapshot(this.active, route, alongM, false, projection.distanceM);

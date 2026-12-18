@@ -53,13 +53,29 @@ export class DriveHud {
         this.collisions.textContent = String(snapshot.collisionCount);
         this.status.textContent = !snapshot.ready
             ? 'Preparing'
-            : Math.abs(snapshot.speedKmh) > 1
-              ? snapshot.gear === 'R'
-                  ? 'Reversing'
-                  : 'Driving'
-              : snapshot.handbrake
-                ? 'Handbrake'
-                : 'Stopped';
+            : snapshot.paused
+              ? 'Paused'
+              : Math.abs(snapshot.speedKmh) > 1
+                ? snapshot.gear === 'R'
+                    ? 'Reversing'
+                    : 'Driving'
+                : snapshot.handbrake
+                  ? 'Handbrake'
+                  : 'Stopped';
+    }
+
+    setNearbyPoi(text: string | null): void {
+        const element = document.getElementById('hud-poi');
+        if (!element) {
+            return;
+        }
+        if (text) {
+            element.textContent = text;
+            element.hidden = false;
+        } else {
+            element.textContent = '';
+            element.hidden = true;
+        }
     }
 
     setUnavailable(): void {

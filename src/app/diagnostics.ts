@@ -95,6 +95,8 @@ export interface BootDiagnostics {
     world?: WorldDiagnostics;
     nav?: NavDiagnostics;
     map?: MapDiagnostics;
+    nearbyPoi?: { id: number; name: string; category: string; distanceM: number } | null;
+    paused?: boolean;
     ammoProbe?: AmmoProbeDiagnostics | null;
     error?: string;
 }

@@ -44,6 +44,7 @@ export class DriveSession {
     private readonly vehicle: AmmoVehicle;
     private readonly camera: VehicleCameraController;
     private readonly steeringWheel: GraphNode | null;
+    private isPaused = false;
 
     private collisionRigidbody: RigidBodyComponent | null = null;
     private collisionCount = 0;
@@ -85,8 +86,17 @@ export class DriveSession {
     }
 
     /** Advances the session for one render frame (dt clamped to 0.1 s). */
+    setPaused(paused: boolean): void {
+        this.isPaused = paused;
+        this.lastSnapshot = { ...this.lastSnapshot, paused };
+    }
+
+    get paused(): boolean {
+        return this.isPaused;
+    }
+
     update(dt: number): VehicleSnapshot {
-        if (this.disposed) {
+        if (this.disposed || this.isPaused) {
             return this.lastSnapshot;
         }
         const step = Number.isFinite(dt) ? clamp(dt, 0, MAX_FRAME_DT) : 0;
@@ -143,6 +153,7 @@ export class DriveSession {
 
         this.lastSnapshot = {
             ready: this.vehicle.ready,
+            paused: this.isPaused,
             speedKmh: vehicleState.speedKmh,
             speedMs: vehicleState.speedMs,
             forwardSpeedMs: vehicleState.forwardSpeedMs,
@@ -331,6 +342,7 @@ export class DriveSession {
         const headingDeg = Math.atan2(this.forward.x, this.forward.z) * RAD_TO_DEG;
         return {
             ready,
+            paused: this.isPaused,
             speedKmh: 0,
             speedMs: 0,
             forwardSpeedMs: 0,

@@ -3,6 +3,7 @@ import type { Page } from '@playwright/test';
 
 interface VehicleView {
     ready: boolean;
+    paused?: boolean;
     speedKmh: number;
     forwardSpeedMs: number;
     gear: 'D' | 'R' | 'N';
@@ -25,6 +26,8 @@ interface DiagnosticsView {
     scene?: { rootName: string; entities: string[]; hasStarterCube: boolean };
     simulation?: { fixedTimeStep: number; maxSubSteps: number; vehicleReady: boolean };
     vehicle?: VehicleView;
+    paused?: boolean;
+    nearbyPoi?: { id: number; name: string; category: string; distanceM: number } | null;
     map?: { lat: number; lon: number; startLat: number; startLon: number; restoredFromCookie: boolean };
     world?: {
         mode: 'austin' | 'track';
@@ -673,4 +676,118 @@ test('Austin cookie location restores Buda position, streams far chunks and reba
     const logical2 = restored.world?.logicalPosition ?? [0, 0];
     expect(Math.abs(logical2[0] - -8061)).toBeLessThan(30);
     expect(Math.abs(logical2[1] - 20390)).toBeLessThan(30);
+});
+
+test('pauses with P and while the Austin map overlay is open, then resumes', async ({ page }) => {
+    test.setTimeout(90000);
+    await page.goto('/');
+    await waitForReady(page);
+    await page.keyboard.press('KeyP');
+    await page.waitForFunction(
+        () => (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.paused === true,
+        undefined,
+        { timeout: 5000 }
+    );
+    await expect(page.locator('#hud-status')).toHaveText('Paused');
+    const pausedSnapshot = await vehicle(page);
+    expect(pausedSnapshot.paused).toBe(true);
+    await page.keyboard.press('KeyP');
+    await page.waitForFunction(
+        () => (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.paused === false,
+        undefined,
+        { timeout: 5000 }
+    );
+    // Opening the map pauses; closing resumes.
+    await page.keyboard.press('KeyM');
+    await expect(page.locator('#map-overlay')).toBeVisible();
+    await page.waitForFunction(
+        () => (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.paused === true,
+        undefined,
+        { timeout: 5000 }
+    );
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#map-overlay')).toBeHidden();
+    await page.waitForFunction(
+        () => (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.paused === false,
+        undefined,
+        { timeout: 5000 }
+    );
+});
+
+test("routes to Buc-ee's Buda, exits onto the frontage, reaches the fuel POI lot and completes navigation", async ({
+    context,
+    page,
+    baseURL
+}) => {
+    test.setTimeout(120000);
+    const origin = new URL(baseURL ?? 'http://127.0.0.1:4173').origin;
+    const encoded = encodeURIComponent('v=1&x=-5263.700&y=0.950&z=15540.000&h=152.80');
+    await context.addCookies([{ name: 'ameridrive_location', value: encoded, url: origin }]);
+    const errors: string[] = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.goto('/');
+    await waitForReady(page);
+    await page.keyboard.press('KeyM');
+    await expect(page.locator('#map-overlay')).toBeVisible();
+    await page.locator('#map-quick button', { hasText: "Buc-ee's Buda" }).click();
+    await page.waitForFunction(
+        () => {
+            const nav = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__?.nav;
+            return nav?.status === 'navigating' && nav.destinationTitle?.includes("Buc-ee's") === true;
+        },
+        undefined,
+        { timeout: 10000 }
+    );
+    const routed = await diagnostics(page);
+    expect(routed?.nav?.totalDistanceM).toBeGreaterThan(40);
+    expect(routed?.nav?.totalDistanceM).toBeLessThan(500);
+    await page.keyboard.press('Escape');
+    await expect(page.locator('#map-overlay')).toBeHidden();
+    await expect(page.locator('#nav-banner')).toBeVisible();
+    await page.keyboard.down('KeyW');
+    await page.waitForFunction(
+        () => {
+            const diag = (window as unknown as { __AMERIDRIVE__?: DiagnosticsView }).__AMERIDRIVE__;
+            return diag?.nav?.status === 'arrived';
+        },
+        undefined,
+        { timeout: 70000 }
+    );
+    await page.keyboard.up('KeyW');
+    const arrived = await diagnostics(page);
+    expect(arrived?.nav?.arrived).toBe(true);
+    expect(arrived?.nav?.remainingDistanceM).toBe(0);
+    expect(arrived?.nearbyPoi?.name).toBe("Buc-ee's Buda");
+    await expect(page.locator('#hud-poi')).toBeVisible();
+    await expect(page.locator('#hud-poi')).toContainText("Buc-ee's Buda");
+    await expect(page.locator('#nav-banner')).toContainText('Arrived');
+    expect(errors).toEqual([]);
+});
+
+test('reloads the Austin application and data offline after the first service-worker cache', async ({
+    context,
+    page
+}) => {
+    test.setTimeout(120000);
+    await page.goto('/');
+    await waitForReady(page);
+    await page.evaluate(async () => {
+        await navigator.serviceWorker.ready;
+        if (!navigator.serviceWorker.controller) {
+            await new Promise<void>((resolve) => {
+                navigator.serviceWorker.addEventListener('controllerchange', () => resolve(), { once: true });
+            });
+        }
+    });
+    await context.setOffline(true);
+    try {
+        await page.reload();
+        const view = await waitForReady(page);
+        expect(view.stage).toBe('ready');
+        expect(view.world?.mode).toBe('austin');
+        expect(view.world?.chunks?.chunksLoaded).toBeGreaterThan(0);
+        expect(view.vehicle?.ready).toBe(true);
+    } finally {
+        await context.setOffline(false);
+    }
 });
