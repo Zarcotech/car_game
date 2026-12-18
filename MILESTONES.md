@@ -47,13 +47,13 @@ _Status: Unified M0–M10 plan. **M0 implementation and local verification compl
 - Graphics: explicit WebGPU request with WebGL2 fallback; forced-backend developer override; selected-backend reporting; graphics-device creation failure UI; adaptive quality foundation.
 - Boot/loading shell with real byte-weighted progress and error/retry path.
 - Test scaffolding: unit/browser test runners + CI; define CB-Low/Desktop-Ref profiles and ratify provisional budgets.
-- Composition-root/system boundaries and temporary cube smoke scene; development-only Inspector wiring retained.
+- Composition-root/system boundaries and application bootstrap stage replacing the starter cube; development-only Inspector wiring retained.
 - GIS pipeline spike: build one small synthetic Austin sample through the offline-to-browser pipeline; compute high-latitude tile ground widths; record remaining full-Texas/3DEP measurement work.
 
 **Implementation landed (2026-12-17)**
 
 - PlayCanvas 2.25.0, TypeScript ~6.0.3, Vite ^8.3.8, npm lockfile workflow, Vitest/Playwright scaffolding, and CI workflows are present.
-- `src/app/boot.ts` composes data loading, graphics selection, optional Ammo probing, error/Retry UI, diagnostics, and the smoke scene.
+- `src/app/boot.ts` composes data loading, graphics selection, optional Ammo probing, error/Retry UI, diagnostics, and the application bootstrap stage (rotating starter cube removed).
 - Backend/quality overrides and reporting are implemented. Low/medium/high presets are defined; `renderScale`/`targetFps` are currently reported preset metadata, not enforced adaptive resolution/frame pacing.
 - The synthetic Austin builder and same-origin browser loader implement ADR1/manifest/sample-graph v1 validation and byte-weighted progress: 7 nodes, 12 edges, 8 motorway edges, 1 POI, 24 shape points.
 - Exact-hash Ammo WASM artifacts and `?probe=ammo` are present; no vehicle implementation is claimed.

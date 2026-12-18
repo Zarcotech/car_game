@@ -6,7 +6,7 @@ The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief
 
 ## M0 status
 
-**M0 implementation and local verification are complete; milestone approval is pending.** The current application is an M0 smoke scene, not a playable driving game. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 50/50 unit tests, 5/5 Playwright browser tests, clean locked `npm ci`, passing fmt/lint/typecheck/data:verify/build, and no cross-origin runtime requests. Physical reference-hardware measurement remains open.
+**M0 implementation and local verification are complete; milestone approval is pending.** The current application is the M0 application bootstrap stage, not a playable driving game. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 50/50 unit tests, 5/5 Playwright browser tests, clean locked `npm ci`, passing fmt/lint/typecheck/data:verify/build, and no cross-origin runtime requests. Physical reference-hardware measurement remains open.
 
 Implemented foundations include:
 
@@ -89,11 +89,11 @@ Overrides can be combined, for example:
 
 <http://localhost:5173/?backend=webgl2&quality=low&probe=ammo>
 
-| Query parameter | Values                          | Behavior                                                                                                                                                                                           |
-| --------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `backend`       | `auto`, `webgpu`, `webgl2`      | `auto` requests WebGPU then WebGL 2. Forced WebGL 2 requests only WebGL 2. Forced WebGPU verifies that fallback did **not** occur and reports an error if it did.                                  |
-| `quality`       | `auto`, `low`, `medium`, `high` | Explicit values override coarse `hardwareConcurrency`/`deviceMemory` auto-selection. No user-agent sniffing is used.                                                                               |
-| `probe`         | `ammo`                          | Loads the self-hosted Ammo payload, registers the two physics systems for the probe, and checks required Bullet APIs plus the PlayCanvas physics/dynamics world. Omit for normal smoke-scene boot. |
+| Query parameter | Values                          | Behavior                                                                                                                                                                                                 |
+| --------------- | ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `backend`       | `auto`, `webgpu`, `webgl2`      | `auto` requests WebGPU then WebGL 2. Forced WebGL 2 requests only WebGL 2. Forced WebGPU verifies that fallback did **not** occur and reports an error if it did.                                        |
+| `quality`       | `auto`, `low`, `medium`, `high` | Explicit values override coarse `hardwareConcurrency`/`deviceMemory` auto-selection. No user-agent sniffing is used.                                                                                     |
+| `probe`         | `ammo`                          | Loads the self-hosted Ammo payload, registers the two physics systems for the probe, and checks required Bullet APIs plus the PlayCanvas physics/dynamics world. Omit for normal application-stage boot. |
 
 Quality presets are:
 

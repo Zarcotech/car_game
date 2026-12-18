@@ -30,7 +30,7 @@ _Status: M0 architecture decisions are recorded in [ADR 0001](docs/adr/0001-play
 
 The following describes code/artifacts present on 2026-12-17, not completed gameplay or accepted performance:
 
-- `src/main.ts` delegates to `src/app/boot.ts`; boot loads the sample, creates graphics, optionally probes Ammo, and starts the temporary smoke scene with development-only Inspector wiring retained.
+- `src/main.ts` delegates to `src/app/boot.ts`; boot loads the sample, creates graphics, optionally probes Ammo, and starts the AmeriDrive application bootstrap stage (starter rotating cube removed) with development-only Inspector wiring retained.
 - Graphics requests WebGPU then WebGL2 in auto mode, supports forced backend/quality overrides, verifies forced selection, reports diagnostics, and shows creation failures with Retry. Details: [ADR 0005](docs/adr/0005-budgets-and-browser-baseline.md).
 - The synthetic Austin sample builder/browser loader implements same-origin URLs, byte-weighted progress, size/SHA-256/gzip/ADR1/schema/graph validation, and attribution. Details: [ADR 0004](docs/adr/0004-data-contracts-streaming.md).
 - `?probe=ammo` loads the exact-hash vendored payload, registers the physics systems for that probe, and verifies the PlayCanvas physics/dynamics world. No vehicle exists yet. Details: [ADR 0002](docs/adr/0002-ammo-physics.md).

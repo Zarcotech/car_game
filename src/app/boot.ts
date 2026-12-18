@@ -21,7 +21,8 @@ import { createGameGraphicsDevice } from '../platform/graphics/device.ts';
 import type { GraphicsBackendInfo } from '../platform/graphics/device.ts';
 import { getQualityPreset, parseQualityPreference } from '../platform/graphics/quality.ts';
 import type { QualityTier } from '../platform/graphics/quality.ts';
-import { createSmokeScene } from '../rendering/scene/smokeScene.ts';
+import { createApplicationScene } from '../rendering/scene/applicationScene.ts';
+import type { ApplicationScene } from '../rendering/scene/applicationScene.ts';
 import { BootScreen } from '../ui/boot/BootScreen.ts';
 
 import type { AmmoProbeDiagnostics, BootDiagnostics, DatasetDiagnostics } from './diagnostics.ts';
@@ -35,6 +36,7 @@ export interface BootOptions {
 
 export interface BootResult {
     app: AppBase;
+    scene: ApplicationScene;
     backend: GraphicsBackendInfo;
     dataset: LoadedSampleDataset;
     diagnostics: BootDiagnostics;
@@ -57,10 +59,10 @@ function datasetLabel(dataset: LoadedSampleDataset): string {
 }
 
 /**
- * M0 composition root: shows the boot UI, loads and verifies the small Austin
- * sample through the offline-to-browser data pipeline, creates the graphics
- * device with WebGPU→WebGL2 fallback, optionally probes the Ammo WASM path,
- * and starts the temporary PlayCanvas smoke scene.
+ * AmeriDrive application entry point: shows the boot UI, loads and verifies
+ * the small Austin sample through the offline-to-browser data pipeline,
+ * creates the graphics device with WebGPU→WebGL2 fallback, optionally probes
+ * the Ammo WASM path, and starts the real PlayCanvas application stage.
  */
 export async function boot(options: BootOptions = {}): Promise<BootResult | null> {
     const root = document.documentElement;
@@ -141,7 +143,7 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         }
 
         diagnostics.stage = 'starting-app';
-        screen.setLoading('Starting PlayCanvas', 'Creating smoke scene');
+        screen.setLoading('Starting PlayCanvas', 'Initializing AmeriDrive application stage');
         const createOptions = new AppOptions();
         createOptions.graphicsDevice = device;
         createOptions.componentSystems = [
@@ -166,7 +168,12 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
         const removeResize = resizeHandler;
         app.on('destroy', () => window.removeEventListener('resize', removeResize));
 
-        createSmokeScene(app);
+        const applicationScene = createApplicationScene(app);
+        diagnostics.scene = {
+            rootName: applicationScene.root.name,
+            entities: applicationScene.root.children.map((child) => child.name),
+            hasStarterCube: app.root.findByName('cube') !== null
+        };
 
         if (ammoProbe) {
             const rigidBodySystem = (
@@ -197,6 +204,7 @@ export async function boot(options: BootOptions = {}): Promise<BootResult | null
 
         const result: BootResult = {
             app,
+            scene: applicationScene,
             backend: info,
             dataset,
             diagnostics,

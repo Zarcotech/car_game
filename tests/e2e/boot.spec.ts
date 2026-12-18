@@ -7,6 +7,7 @@ interface DiagnosticsView {
     lastProgress?: { phase: string; loadedBytes: number; totalBytes: number; fraction: number };
     backend?: { requested: string; selected: string; qualityTier: string; webgpuAvailable: boolean };
     dataset?: { datasetId: string; stats: { nodeCount: number; edgeCount: number; poiCount: number }; sha256: string };
+    scene?: { rootName: string; entities: string[]; hasStarterCube: boolean };
     ammoProbe?: {
         available: boolean;
         hasRaycastVehicle: boolean;
@@ -28,6 +29,7 @@ test('auto backend boots offline sample, reports progress and makes no cross-ori
     const origin = new URL(baseURL ?? 'http://127.0.0.1:4173').origin;
     const externalRequests: string[] = [];
     const pageErrors: string[] = [];
+    const consoleErrors: string[] = [];
     page.on('request', (request) => {
         try {
             const url = new URL(request.url());
@@ -39,6 +41,11 @@ test('auto backend boots offline sample, reports progress and makes no cross-ori
         }
     });
     page.on('pageerror', (error) => pageErrors.push(error.message));
+    page.on('console', (message) => {
+        if (message.type() === 'error') {
+            consoleErrors.push(message.text());
+        }
+    });
 
     await page.goto('/');
     await page.waitForSelector('html[data-boot-state="ready"]', { timeout: 30000 });
@@ -47,9 +54,12 @@ test('auto backend boots offline sample, reports progress and makes no cross-ori
     expect(['webgl2', 'webgpu']).toContain(backend);
     await expect(page.locator('#boot-overlay')).toHaveClass(/is-hidden/);
     await expect(page.locator('#hud')).toBeVisible();
+    await expect(page.locator('.hud-kicker')).toHaveText('AmeriDrive · Application bootstrap');
+    await expect(page.locator('.hud-title')).toHaveText('Application ready');
     await expect(page.locator('#hud-dataset')).toContainText('austin-sample v1.0.0');
     await expect(page.locator('#hud-dataset')).toContainText('12 edges');
     await expect(page.locator('#hud-attribution')).toContainText('Synthetic Austin sample');
+    await expect(page.locator('#application-canvas')).toBeVisible();
 
     const view = await diagnostics(page);
     expect(view?.stage).toBe('ready');
@@ -65,9 +75,16 @@ test('auto backend boots offline sample, reports progress and makes no cross-ori
         shapeCount: 24,
         motorwayEdgeCount: 8
     });
+    expect(view?.scene?.rootName).toBe('AmeriDriveStage');
+    expect(view?.scene?.hasStarterCube).toBe(false);
+    expect(view?.scene?.entities).toEqual(
+        expect.arrayContaining(['MainCamera', 'SunLight', 'StageGround', 'StageEdgeLeft', 'StageEdgeRight'])
+    );
+    expect(view?.scene?.entities).not.toContain('cube');
     expect(view?.ammoProbe).toBeNull();
     expect(externalRequests).toEqual([]);
     expect(pageErrors).toEqual([]);
+    expect(consoleErrors).toEqual([]);
 });
 
 test('forced WebGL 2 override selects WebGL 2', async ({ page }) => {

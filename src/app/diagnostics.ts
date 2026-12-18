@@ -28,12 +28,19 @@ export interface DatasetDiagnostics {
     attributionText: string;
 }
 
+export interface ApplicationSceneDiagnostics {
+    rootName: string;
+    entities: string[];
+    hasStarterCube: boolean;
+}
+
 export interface BootDiagnostics {
     stage: BootStage;
     progressEvents: number;
     lastProgress?: BootProgressSnapshot;
     backend?: GraphicsBackendInfo;
     dataset?: DatasetDiagnostics;
+    scene?: ApplicationSceneDiagnostics;
     ammoProbe?: AmmoProbeDiagnostics | null;
     error?: string;
 }

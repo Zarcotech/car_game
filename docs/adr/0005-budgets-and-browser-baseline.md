@@ -90,7 +90,7 @@ GIS worker/query gates:
 - Chromebook acceptance means **≥30 fps on a 1080p display using the low preset's reduced internal-resolution target**, not native 1080p rendering.
 - Desktop and Chromebook reports cannot be compared without backend, quality, resolution, and warm-up metadata.
 - Draw/triangle counts are investigation thresholds; frame/memory measurements decide acceptance.
-- No milestone may claim these budgets as passed from compilation, unit tests, or the M0 smoke scene.
+- No milestone may claim these budgets as passed from compilation, unit tests, or the M0 application bootstrap stage.
 
 ## Acceptance criteria
 
