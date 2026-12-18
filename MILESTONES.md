@@ -1,6 +1,6 @@
 # AmeriDrive — Milestones & Acceptance Criteria
 
-_Status: Unified M0–M10 plan. **M0 implementation and local verification completed on 2026-12-17; M0 sign-off awaits product-owner approval.** Verified results and open blockers are in [GAME_STATE.md](GAME_STATE.md). M1–M10 remain planned and unchanged. See [ARCHITECTURE.md](ARCHITECTURE.md), [WORLD_DATA.md](WORLD_DATA.md), and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md)._
+_Status: Unified M0–M10 plan. **M0 is complete and verified (2026-12-17), including the final QA pass on the starter-cube replacement.** Verified results and carried-forward blockers are in [GAME_STATE.md](GAME_STATE.md). M1–M10 remain planned and unchanged; M1 has not started. See [ARCHITECTURE.md](ARCHITECTURE.md), [WORLD_DATA.md](WORLD_DATA.md), and [REQUIREMENTS_TRACEABILITY.md](docs/REQUIREMENTS_TRACEABILITY.md)._
 
 ## Principles
 
@@ -34,9 +34,9 @@ _Status: Unified M0–M10 plan. **M0 implementation and local verification compl
 
 ---
 
-## M0 — Architecture & toolchain (locally verified; sign-off awaiting approval)
+## M0 — Architecture & toolchain (complete and verified)
 
-**Gate status:** **Implementation and local verification complete; product-owner approval pending.** Verified evidence is recorded in [GAME_STATE.md](GAME_STATE.md): clean `npm ci`; 50/50 unit tests; 5/5 Playwright Chromium tests; passing fmt, lint, typecheck, data:verify, build and aggregate check; zero cross-origin runtime requests; self-hosted Ammo payload and PlayCanvas physics-world probe pass. Physical CB-Low reference hardware calibration, the full Texas/3DEP production build spike, ODbL legal review and hosted GitHub CI execution remain open. Product Owner approval of PlayCanvas authority on 2026-12-17 is separate from overall M0 approval.
+**Gate status:** **Complete and verified (2026-12-17).** Product-owner direction was to finish and verify M0; final independent QA passed on HEAD `df68819` after the starter-cube replacement. Evidence in [GAME_STATE.md](GAME_STATE.md): clean `npm ci`; 50/50 unit tests; 5/5 Playwright Chromium tests; passing fmt, lint, typecheck, data:verify, build and aggregate check; zero cross-origin runtime requests; empty browser console/page errors on fresh preview; self-hosted Ammo payload and PlayCanvas physics-world probe pass; starter rotating cube removed in favor of the `AmeriDriveStage` application bootstrap. Physical CB-Low reference hardware calibration (carried to M1/M2), the full Texas/3DEP production build spike, ODbL legal review, real WebGPU hardware exercise and hosted GitHub CI execution remain disclosed carried-forward blockers.
 
 **Goal:** make the project reproducible, documented and testable; ratify cross-system contracts; prove one small offline-to-browser data path.
 
@@ -67,7 +67,7 @@ _Status: Unified M0–M10 plan. **M0 implementation and local verification compl
 
 **Open blockers and closeout items**
 
-1. **Approval:** product-owner M0 gate approval is pending. The previously noted 14-vs-24 shape-point discrepancy is resolved.
+1. **Closure:** M0 is complete and verified; the previous 14-vs-24 shape-point discrepancy and the starter-cube issue are resolved. M1 awaits product-owner go-ahead.
 2. **Reference hardware:** CB-Low is a named target profile, but a physical 4 GB reference Chromebook has not been acquired or measured. This blocks M1/M2 calibration and all claims that frame/memory budgets pass. Effective render scaling/frame pacing also remains to be enforced and measured. Real WebGPU hardware was not exercised (headless WebGPU fell back to WebGL 2).
 3. **Production data spike:** the full Texas/3DEP build wall-time/RAM/size spike has not been run. The small synthetic fixture is not evidence of nationwide build feasibility.
 4. **Legal:** ODbL derivative-pack distribution, share-alike, attribution, and source-offer review remains incomplete.

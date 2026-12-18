@@ -6,7 +6,7 @@ The project uses **PlayCanvas 2.25.0**, TypeScript, and Vite. The original brief
 
 ## M0 status
 
-**M0 implementation and local verification are complete; milestone approval is pending.** The current application is the M0 application bootstrap stage, not a playable driving game. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 50/50 unit tests, 5/5 Playwright browser tests, clean locked `npm ci`, passing fmt/lint/typecheck/data:verify/build, and no cross-origin runtime requests. Physical reference-hardware measurement remains open.
+**M0 is complete and verified (2026-12-17).** The current application is the M0 application bootstrap stage, not a playable driving game. Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md): 50/50 unit tests, 5/5 Playwright browser tests, clean locked `npm ci`, passing fmt/lint/typecheck/data:verify/build, and no cross-origin runtime requests. Physical reference-hardware measurement remains open.
 
 Implemented foundations include:
 

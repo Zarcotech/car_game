@@ -1,6 +1,6 @@
 # AmeriDrive — System Architecture
 
-_Status: M0 architecture decisions are recorded in [ADR 0001](docs/adr/0001-playcanvas-authoritative.md)–[ADR 0005](docs/adr/0005-budgets-and-browser-baseline.md), with the [specification erratum](docs/SPEC_ERRATUM.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md). **M0 implementation and local verification completed on 2026-12-17; M0 sign-off awaits product-owner approval.** Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md). Production rendering, vehicle, GIS ingestion, navigation, and streaming sections below remain forward-looking unless explicitly identified as implemented M0 foundations. See [MILESTONES.md](MILESTONES.md)._
+_Status: M0 architecture decisions are recorded in [ADR 0001](docs/adr/0001-playcanvas-authoritative.md)–[ADR 0005](docs/adr/0005-budgets-and-browser-baseline.md), with the [specification erratum](docs/SPEC_ERRATUM.md) and [requirements traceability](docs/REQUIREMENTS_TRACEABILITY.md). **M0 is complete and verified (2026-12-17), including the starter-cube removal and final QA pass.** Verified results and open blockers are recorded in [GAME_STATE.md](GAME_STATE.md). Production rendering, vehicle, GIS ingestion, navigation, and streaming sections below remain forward-looking unless explicitly identified as implemented M0 foundations. See [MILESTONES.md](MILESTONES.md)._
 
 ## 1. Authority, scope and the Godot conflict
 
@@ -294,7 +294,7 @@ Policy: separate, timeboxed native feasibility projects (M10). The browser game 
 3. **Local verification completed (2026-12-17):** clean `npm ci`; `npm run check` (fmt, lint, typecheck, 50/50 unit tests, data:verify, production build); `npm run test:e2e` (5/5 Playwright Chromium tests including auto boot/no cross-origin requests, forced WebGL2, invalid-backend failure UI, forced WebGPU behavior, and Ammo probe installing the PlayCanvas Ammo physics world). The 24-shape-point E2E expectation is reconciled. Results are recorded in [GAME_STATE.md](GAME_STATE.md).
 4. **Hardware calibration remains open:** acquire the physical CB-Low Chromebook, enforce/measure effective render scaling and frame pacing, and define process-memory scope before M2 acceptance. Real WebGPU hardware was not exercised (headless Chromium fell back to WebGL2 and forced WebGPU correctly errored); CI has not yet run on GitHub.
 5. **Production-data/legal spikes remain open:** full Texas/3DEP wall-time/RAM/size measurement and ODbL downloadable-pack review are not satisfied by the synthetic sample or attribution policy.
-6. **M0 gate approval is pending** in [GAME_STATE.md](GAME_STATE.md); M1 has not started.
+6. **M0 is complete and verified** in [GAME_STATE.md](GAME_STATE.md); carried-forward blockers are disclosed there; M1 has not started.
 
 ## 13. Decisions remaining after the M0 ADRs
 

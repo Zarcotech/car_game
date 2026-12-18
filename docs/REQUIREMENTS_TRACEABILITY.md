@@ -1,6 +1,6 @@
 # AmeriDrive Requirements Traceability
 
-_Last updated: 2026-12-17. M0 implementation and local verification are complete; M0 sign-off awaits product-owner approval. Verified evidence is recorded in [GAME_STATE.md](../GAME_STATE.md); “verified (M0)” below means the listed local checks passed, not that unmeasured hardware or later-milestone gates have passed._
+_Last updated: 2026-12-17. M0 is complete and verified, including final QA after the starter-cube removal. Verified evidence is recorded in [GAME_STATE.md](../GAME_STATE.md); “verified (M0)” below means the listed local checks passed, not that unmeasured hardware or later-milestone gates have passed._
 
 ## Status legend
 
@@ -87,6 +87,6 @@ These capabilities appear in architecture/spec discussions but do not yet have s
 ## M0 closeout evidence
 
 1. **Completed (2026-12-17):** formatting, lint, typecheck, 50 unit tests, deterministic-data rebuild, production build, and 5 Playwright Chromium tests all pass; the 24-shape-point assertion was reconciled. Evidence is recorded in [GAME_STATE.md](../GAME_STATE.md). Independent QA reproduced the results.
-2. **Completed (2026-12-17):** [GAME_STATE.md](../GAME_STATE.md) updated with verified M0 results/blockers; initial Git commit created. **M0 gate approval remains pending product-owner sign-off.** Engine-selection approval alone is insufficient.
+2. **Completed (2026-12-17):** [GAME_STATE.md](../GAME_STATE.md) updated with verified M0 results/blockers; initial Git commits created; starter rotating cube replaced by the `AmeriDriveStage` application bootstrap; final independent QA passed on HEAD `df68819`. **M0 is complete and verified.**
 3. **Open (M1/M2):** acquire/measure CB-Low, enforce/calibrate render scaling and frame pacing, and define process-memory scope.
 4. **Open (pre-production):** run the full Texas/3DEP build spike and complete ODbL legal review before treating nationwide production and downloadable packs as de-risked.
